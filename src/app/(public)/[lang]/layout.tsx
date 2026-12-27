@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { Footer } from "@/components/layout/Footer";
 import { Navbar } from "@/components/layout/Navbar";
 import { MobileBottomNav } from "@/components/layout/MobileBottomNav";
@@ -20,11 +21,11 @@ export default async function LangLayout({ children, params }: LangLayoutProps) 
 
     return (
         <AlternatePathProvider>
-            <div className="min-h-screen flex flex-col">
+            <div className="min-h-screen flex flex-col pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0">
                 <Navbar lang={lang as SupportedLanguage} />
-                <main className="flex-1 pb-16 md:pb-0">{children}</main>
+                <main className="flex-1">{children}</main>
                 <Footer lang={lang as SupportedLanguage} />
-                <MobileBottomNav lang={lang as SupportedLanguage} />
+                <Suspense fallback={null}><MobileBottomNav lang={lang as SupportedLanguage} /></Suspense>
                 <PushNotificationPrompt lang={lang as SupportedLanguage} />
             </div>
         </AlternatePathProvider>

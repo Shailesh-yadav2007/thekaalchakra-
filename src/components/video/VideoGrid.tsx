@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
+import Link from "next/link";
 import { Youtube, Play, X, ExternalLink, Eye, Clock } from "lucide-react";
 import { formatRelativeTime, extractYouTubeId, type SupportedLanguage } from "@/lib/utils";
 import { siteConfig } from "@/config/site";
@@ -14,25 +14,23 @@ export interface VideoItem {
     thumbnailUrl?: string;
     duration?: string;
     views?: string;
-    publishedAt: Date | string;
+    publishedAt?: Date | string;
     tag?: "special" | "ground" | "discussion" | "shorts" | "all";
 }
 
 interface VideoGridProps {
+    shorts: boolean;
     videos: VideoItem[];
     lang: SupportedLanguage;
 }
 
-export function VideoGrid({ videos, lang }: VideoGridProps) {
+export function VideoGrid({ videos, lang, shorts }: VideoGridProps) {
     const isHindi = lang === "hindi";
-    const [selectedTab, setSelectedTab] = useState<string>("all");
+    const selectedTab = shorts ? "shorts" : "all";
     const [activeVideo, setActiveVideo] = useState<VideoItem | null>(null);
 
     const tabs = [
         { id: "all", label: isHindi ? "सभी" : "All" },
-        { id: "special", label: isHindi ? "विशेष रिपोर्ट" : "Special Reports" },
-        { id: "ground", label: isHindi ? "ग्राउंड रिपोर्ट" : "Ground Reports" },
-        { id: "discussion", label: isHindi ? "चर्चा" : "Discussions" },
         { id: "shorts", label: isHindi ? "शॉर्ट्स" : "Shorts" },
     ];
 
@@ -75,9 +73,10 @@ export function VideoGrid({ videos, lang }: VideoGridProps) {
             {/* Filter Tabs */}
             <div className="flex items-center gap-2 overflow-x-auto pb-2 no-scrollbar scroll-smooth">
                 {tabs.map((tab) => (
-                    <button
+                    <Link
                         key={tab.id}
-                        onClick={() => setSelectedTab(tab.id)}
+                        href={`/${lang}/videos${tab.id === "shorts" ? "?tab=shorts" : ""}`}
+                        aria-current={selectedTab === tab.id ? "page" : undefined}
                         className={`px-4 py-2 rounded-full text-xs md:text-sm font-semibold whitespace-nowrap transition-all ${
                             selectedTab === tab.id
                                 ? "bg-[var(--color-primary)] text-white shadow-sm"
@@ -85,7 +84,7 @@ export function VideoGrid({ videos, lang }: VideoGridProps) {
                         }`}
                     >
                         {tab.label}
-                    </button>
+                    </Link>
                 ))}
             </div>
 
@@ -105,7 +104,13 @@ export function VideoGrid({ videos, lang }: VideoGridProps) {
                         const title = isHindi ? video.titleHi : video.titleEn;
 
                         return (
-                            <div
+                            <div role="button" tabIndex={0} aria-label={title}
+                                onKeyDown={event => {
+                                    if (event.key === "Enter" || event.key === " ") {
+                                        event.preventDefault();
+                                        setActiveVideo(video);
+                                    }
+                                }}
                                 key={video.id}
                                 onClick={() => setActiveVideo(video)}
                                 className="group bg-[var(--color-bg)] rounded-xl border border-[var(--color-border)] overflow-hidden shadow-sm hover:shadow-md transition-all cursor-pointer flex flex-col"
@@ -147,9 +152,9 @@ export function VideoGrid({ videos, lang }: VideoGridProps) {
                                                     <Eye size={12} /> {video.views}
                                                 </span>
                                             )}
-                                            <span className="flex items-center gap-1">
+                                            {video.publishedAt && <span className="flex items-center gap-1">
                                                 <Clock size={12} /> {formatRelativeTime(video.publishedAt, lang)}
-                                            </span>
+                                            </span>}
                                         </div>
                                     </div>
                                 </div>
