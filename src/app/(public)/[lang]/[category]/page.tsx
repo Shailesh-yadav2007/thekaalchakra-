@@ -1,5 +1,7 @@
 import { Metadata } from "next";
-import { prisma } from "@/lib/prisma";
+import { categoryBySlug, categoryStories, parsePage, pageSize } from "@/lib/sections";
+import { NewsUnavailable } from "@/components/article/NewsUnavailable";
+import { SetAlternatePath } from "@/components/layout/SetAlternatePath";
 import { notFound } from "next/navigation";
 import { siteConfig } from "@/config/site";
 import { ArticleCard } from "@/components/article/ArticleCard";
@@ -14,11 +16,8 @@ export async function generateMetadata({ params }: CategoryPageProps): Promise<M
     const { lang, category } = await params;
     const isHindi = lang === "hindi";
 
-    const cat = await prisma.category.findFirst({
-        where: {
-            OR: [{ slugEn: category }, { slugHi: category }],
-        },
-    });
+    const { category: cat, unavailable } = await categoryBySlug(category);
+    if (unavailable) return { title: cat ? (isHindi ? cat.nameHi : cat.nameEn) : "Kaalchakra", robots: { index: false } };
 
     if (!cat) return { title: "Category Not Found" };
 
@@ -28,7 +27,7 @@ export async function generateMetadata({ params }: CategoryPageProps): Promise<M
         title: `${title} News`,
         description: `Latest ${title} news and articles on ${siteConfig.name}`,
         alternates: {
-            canonical: `${siteConfig.url}/${lang}/${category}`,
+            canonical: `${siteConfig.url}/${lang}/${isHindi ? cat.slugHi : cat.slugEn}`,
             languages: {
                 "en-IN": `${siteConfig.url}/english/${cat.slugEn}`,
                 "hi-IN": `${siteConfig.url}/hindi/${cat.slugHi}`,
@@ -41,38 +40,22 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
     const { lang, category } = await params;
     const { page: pageParam } = await searchParams;
     const isHindi = lang === "hindi";
-    const page = Math.max(1, parseInt(pageParam || "1"));
-    const pageSize = 12;
-
-    const cat = await prisma.category.findFirst({
-        where: {
-            OR: [{ slugEn: category }, { slugHi: category }],
-        },
-    });
-
+    const page = parsePage(pageParam);
+    const { category: cat, unavailable } = await categoryBySlug(category);
+    const categoryName = isHindi ? cat?.nameHi : cat?.nameEn;
+    if (unavailable) return <NewsUnavailable lang={lang} title={categoryName} />;
     if (!cat) notFound();
 
-    const [articles, total] = await Promise.all([
-        prisma.article.findMany({
-            where: { categoryId: cat.id, status: "PUBLISHED" },
-            include: {
-                author: { select: { id: true, name: true, avatarUrl: true } },
-                category: true,
-            },
-            orderBy: { publishedAt: "desc" },
-            skip: (page - 1) * pageSize,
-            take: pageSize,
-        }),
-        prisma.article.count({
-            where: { categoryId: cat.id, status: "PUBLISHED" },
-        }),
-    ]);
-
+    const result = cat.id ? await categoryStories(cat.id, lang as SupportedLanguage, page)
+        : { articles: [], total: 0 };
+    if (!result) return <NewsUnavailable lang={lang} title={categoryName} />;
+    const { articles, total } = result;
     const totalPages = Math.ceil(total / pageSize);
-    const categoryName = isHindi ? cat.nameHi : cat.nameEn;
+    if (page > Math.max(totalPages, 1)) notFound();
 
     return (
         <div className="container py-8">
+            <SetAlternatePath path={isHindi ? `/english/${cat.slugEn}` : `/hindi/${cat.slugHi}`} />
             <header className="mb-8">
                 <h1 className="section-title">{categoryName}</h1>
                 <p className="text-gray-600 dark:text-gray-400">

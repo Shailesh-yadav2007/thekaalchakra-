@@ -1,3 +1,6 @@
+import { cache } from "react";
+import { NewsUnavailable } from "@/components/article/NewsUnavailable";
+import { publishedNews } from "@/lib/news";
 import { Metadata } from "next";
 import { prisma } from "@/lib/prisma";
 import { notFound } from "next/navigation";
@@ -15,15 +18,31 @@ interface ArticlePageProps {
     params: Promise<{ lang: string; category: string; slug: string }>;
 }
 
+const getStory = cache(async (lang: SupportedLanguage, slug: string) => {
+    return prisma.article.findFirst({
+        where: { ...publishedNews(lang), ...(lang === "hindi" ? { slugHi: slug } : { slugEn: slug }) },
+        include: {
+            author: { select: { id: true, name: true, avatarUrl: true } },
+            editor: { select: { id: true, name: true } },
+            category: true,
+            tags: { include: { tag: true } },
+            comments: {
+                where: { approved: true },
+                orderBy: { createdAt: "desc" },
+            },
+        },
+    }).catch((error: unknown) => {
+        console.error("Article unavailable", error instanceof Error ? error.name : "database");
+        return undefined;
+    });
+});
+
 export async function generateMetadata({ params }: ArticlePageProps): Promise<Metadata> {
     const { lang, slug } = await params;
     const isHindi = lang === "hindi";
 
-    const article = await prisma.article.findFirst({
-        where: isHindi ? { slugHi: slug, status: "PUBLISHED" } : { slugEn: slug, status: "PUBLISHED" },
-        include: { category: true },
-    });
-
+    const article = await getStory(lang as SupportedLanguage, slug);
+    if (article === undefined) return { title: "Kaalchakra", robots: { index: false } };
     if (!article) return { title: "Article Not Found" };
 
     const title = isHindi
@@ -54,23 +73,11 @@ export async function generateMetadata({ params }: ArticlePageProps): Promise<Me
 }
 
 export default async function ArticlePage({ params }: ArticlePageProps) {
-    const { lang, slug, category } = await params;
+    const { lang, slug } = await params;
     const isHindi = lang === "hindi";
 
-    const article = await prisma.article.findFirst({
-        where: isHindi ? { slugHi: slug, status: "PUBLISHED" } : { slugEn: slug, status: "PUBLISHED" },
-        include: {
-            author: { select: { id: true, name: true, avatarUrl: true } },
-            editor: { select: { id: true, name: true } },
-            category: true,
-            tags: { include: { tag: true } },
-            comments: {
-                where: { approved: true },
-                orderBy: { createdAt: "desc" },
-            },
-        },
-    });
-
+    const article = await getStory(lang as SupportedLanguage, slug);
+    if (article === undefined) return <NewsUnavailable lang={lang} />;
     if (!article) notFound();
 
     const title = isHindi ? article.titleHi : article.titleEn;
@@ -110,7 +117,7 @@ const readingTime = Math.max(1, Math.ceil(wordCount / 200));
             <SetAlternatePath path={alternatePath} />
             <script
                 type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+                dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
             />
 
             <article className="container article-page">

@@ -14,3 +14,26 @@ export const defaultCategories = [
     { nameEn: "Health", nameHi: "स्वास्थ्य", slugEn: "health", slugHi: "swasthya", sortOrder: 10 },
     { nameEn: "Education", nameHi: "शिक्षा", slugEn: "education", slugHi: "shiksha", sortOrder: 11 },
 ] as const;
+
+// Menu URLs, historical slugs and both language versions refer to the same section.
+// A database category matching the requested slug always has priority.
+const sections = [
+    ...defaultCategories,
+    { nameEn: "State", nameHi: "राज्य", slugEn: "state", slugHi: "rajya" },
+    { nameEn: "Special", nameHi: "विशेष", slugEn: "special", slugHi: "vishesh" },
+];
+
+const aliases: Record<string, string[]> = {
+    india: ["desh", "national"],
+    editorial: ["opinion", "vichar"],
+    state: ["states", "local"],
+    technology: ["tech"],
+};
+
+export function sectionForSlug(slug: string) {
+    for (const section of sections) {
+        const variants = [section.slugEn, section.slugHi, ...(aliases[section.slugEn] ?? [])];
+        if (variants.includes(slug)) return { ...section, variants };
+    }
+    return null;
+}
