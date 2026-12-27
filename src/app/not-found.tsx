@@ -8,7 +8,7 @@ export default function NotFound() {
         <div className="min-h-screen flex flex-col items-center justify-center bg-gray-50 text-center px-4">
             <Link href="/" className="mb-8">
                 <Image
-                    src="/logo.png"
+                    src="/kaalchakra.svg"
                     alt="TheKaalchakra Logo"
                     width={150}
                     height={150}

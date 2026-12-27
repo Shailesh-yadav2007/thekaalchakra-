@@ -132,26 +132,13 @@ img {
   box-shadow: var(--shadow-sm);
 }
 
-/* ─── Kaalchakra Logo Gear Animation ───────────────────────────── */
-.kaalchakra-gear-ring {
-  transform-origin: center center;
-  animation: spin-gear 20s linear infinite;
+.kaalchakra-mark {
+  display: block;
+  aspect-ratio: 1;
+  border-radius: 50%;
 }
 
-@keyframes spin-gear {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .kaalchakra-gear-ring {
-    animation: none !important;
-  }
-}
+.header-main:has(.kaalchakra-mark) { padding-block: .25rem .5rem; }
 
 /* 1. Top Utility Bar */
 .utility-bar {
@@ -3355,13 +3342,13 @@ img {
   .hero-center-col { order: -1; }
   .hero-three-column-grid { grid-template-columns: minmax(0, 1fr); }
   .header-left-block, .header-right-block { width: auto; }
-  .masthead-wordmark { font-size: clamp(1.4rem, 3.5vw, 2.35rem); }
+  .header-center-block .kaalchakra-mark { max-width: 106px; height: auto; }
   .utility-center { display: none; }
 }
 @media (max-width: 767px) {
   .utility-left > :not(time), .utility-right .social-icons-row,
   .header-main .header-date-block, .header-main .header-right-block,
-  .header-main .masthead-tagline-text, .nav-home-btn, .nav-menu-btn,
+  .header-main .kaalchakra-brand span, .nav-home-btn, .nav-menu-btn,
   .breaking-see-more, .header-main .search-trigger-btn span { display: none; }
   .utility-bar-inner { padding-inline: .75rem; }
   .utility-date { font-size: .72rem; }
@@ -3378,12 +3365,10 @@ img {
     top: calc(50% - 22px);
   }
   .header-left-block .search-trigger-btn { left: auto; right: .25rem; }
-  .header-center-block .kaalchakra-brand-container { gap: .45rem; }
-  .header-center-block .kaalchakra-brand-container > div:first-child {
-    width: 46px !important;
-    height: 46px !important;
+  .header-center-block .kaalchakra-mark {
+    width: clamp(84px, 24vw, 100px);
+    height: auto;
   }
-  .masthead-wordmark { font-size: clamp(1.25rem, 6.2vw, 1.8rem); line-height: 1.25; }
   .primary-nav-link { min-height: 44px; display: flex; align-items: center; }
   .breaking-ticker-inner { padding-inline: .75rem; gap: .5rem; }
   .breaking-label { padding: .4rem .5rem; }

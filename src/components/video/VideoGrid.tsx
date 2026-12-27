@@ -100,7 +100,7 @@ export function VideoGrid({ videos, lang, shorts }: VideoGridProps) {
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                     {filteredVideos.map((video) => {
                         const videoId = extractYouTubeId(video.youtubeUrl);
-                        const thumbUrl = video.thumbnailUrl || (videoId ? `https://img.youtube.com/vi/${videoId}/hqdefault.jpg` : "/logo.png");
+                        const thumbUrl = video.thumbnailUrl || (videoId ? `https://img.youtube.com/vi/${videoId}/hqdefault.jpg` : "/kaalchakra.svg");
                         const title = isHindi ? video.titleHi : video.titleEn;
 
                         return (

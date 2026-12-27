@@ -78,7 +78,7 @@ export function AdminSidebar({ user }: AdminSidebarProps) {
                 <div className={`admin-sidebar-header flex items-center justify-between ${isCollapsed ? 'px-2 py-4' : 'p-4'} border-b border-white/10 relative`}>
                     {!isCollapsed && (
                         <Link href="/admin" className="flex items-center gap-2 truncate">
-                            <Image src="/logo.png" alt="TheKaalchakra Logo" width={40} height={40} className="admin-sidebar-logo-img" />
+                            <Image src="/kaalchakra.svg" alt="TheKaalchakra Logo" width={40} height={40} className="admin-sidebar-logo-img" />
                             <div className="flex flex-col">
                                 <span className="admin-sidebar-logo font-serif -ml-2 text-[1.1rem]">TheKaalchakra</span>
                                 <span className="admin-sidebar-badge w-fit ml-[-0.25rem]">Admin</span>
@@ -87,7 +87,7 @@ export function AdminSidebar({ user }: AdminSidebarProps) {
                     )}
                     {isCollapsed && (
                         <Link href="/admin" className="mx-auto block">
-                            <Image src="/logo.png" alt="Logo" width={40} height={40} className="admin-sidebar-logo-img" />
+                            <Image src="/kaalchakra.svg" alt="Logo" width={40} height={40} className="admin-sidebar-logo-img" />
                         </Link>
                     )}
                     <button className="close-sidebar-btn md:hidden" onClick={() => setIsOpen(false)}>

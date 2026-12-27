@@ -37,7 +37,7 @@ export default async function EPaperStandalonePage({ params }: { params: Promise
             <header className="bg-[var(--color-bg)] border-b border-[var(--color-border)] shadow-sm sticky top-0 z-50">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
                     <Link href="/" className="flex items-center gap-2">
-                        <Image src="/logo.png" alt="TheKaalchakra Logo" width={40} height={40} className="w-10 h-10 object-contain" />
+                        <Image src="/kaalchakra.svg" alt="TheKaalchakra Logo" width={40} height={40} className="w-10 h-10 object-contain" />
                         <span className="font-serif font-bold text-xl text-[var(--color-text)] tracking-tight">TheKaalchakra <span className="text-[var(--color-primary)] font-sans font-medium text-lg ml-1">E-Paper</span></span>
                     </Link>
                     <div className="flex items-center gap-4 sm:gap-6">
