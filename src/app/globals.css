@@ -710,7 +710,7 @@ img {
 
 .hero-three-column-grid {
   display: grid;
-  grid-template-columns: 28% 44% 28%;
+  grid-template-columns: minmax(0, 28fr) minmax(0, 44fr) minmax(0, 28fr);
   gap: var(--grid-gutter);
   align-items: start;
 }
@@ -3347,4 +3347,49 @@ img {
 
 .reading-time {
   margin-left: 10px;
+}
+
+/* Keep the masthead controls reachable without compressing the Hindi text. */
+.hero-three-column-grid > *, .category-column, .ticker-wrapper { min-width: 0; }
+@media (max-width: 1100px) {
+  .hero-center-col { order: -1; }
+  .hero-three-column-grid { grid-template-columns: minmax(0, 1fr); }
+  .header-left-block, .header-right-block { width: auto; }
+  .masthead-wordmark { font-size: clamp(1.4rem, 3.5vw, 2.35rem); }
+  .utility-center { display: none; }
+}
+@media (max-width: 767px) {
+  .utility-left > :not(time), .utility-right .social-icons-row,
+  .header-main .header-date-block, .header-main .header-right-block,
+  .header-main .masthead-tagline-text, .nav-home-btn, .nav-menu-btn,
+  .breaking-see-more, .header-main .search-trigger-btn span { display: none; }
+  .utility-bar-inner { padding-inline: .75rem; }
+  .utility-date { font-size: .72rem; }
+  .header-main { padding: .4rem 0; }
+  .header-main-inner { position: relative; padding-inline: 3rem; min-height: 48px; }
+  .header-left-block { display: contents; }
+  .header-left-block button {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    left: .25rem;
+    top: calc(50% - 22px);
+  }
+  .header-left-block .search-trigger-btn { left: auto; right: .25rem; }
+  .header-center-block .kaalchakra-brand-container { gap: .45rem; }
+  .header-center-block .kaalchakra-brand-container > div:first-child {
+    width: 46px !important;
+    height: 46px !important;
+  }
+  .masthead-wordmark { font-size: clamp(1.25rem, 6.2vw, 1.8rem); line-height: 1.25; }
+  .primary-nav-link { min-height: 44px; display: flex; align-items: center; }
+  .breaking-ticker-inner { padding-inline: .75rem; gap: .5rem; }
+  .breaking-label { padding: .4rem .5rem; }
+  .hero-grid-container { padding-inline: .75rem; }
+  .carousel-slide-container { height: clamp(290px, 84vw, 380px); }
+  .carousel-title { font-size: 1.3rem; line-height: 1.4; }
+  .carousel-excerpt { display: none; }
+  .article-body { overflow-wrap: anywhere; }
 }

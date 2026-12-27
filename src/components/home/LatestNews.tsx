@@ -1,3 +1,4 @@
+import { publishedNews } from "@/lib/news";
 import { prisma } from "@/lib/prisma";
 import { ArticleCard } from "@/components/article/ArticleCard";
 import type { SupportedLanguage } from "@/lib/utils";
@@ -10,7 +11,7 @@ export async function LatestNews({ lang }: LatestNewsProps) {
     const isHindi = lang === "hindi";
 
     const latestArticles = await prisma.article.findMany({
-        where: { status: "PUBLISHED" },
+        where: publishedNews(lang),
         include: {
             author: { select: { id: true, name: true, avatarUrl: true } },
             category: true,
@@ -22,7 +23,7 @@ export async function LatestNews({ lang }: LatestNewsProps) {
     if (latestArticles.length === 0) return null;
 
     return (
-        <section className="latest-section">
+        <section id="latest-news" className="latest-section scroll-mt-24">
             <div className="section-header">
                 <h2 className="section-title">
                     {isHindi ? "ताज़ा खबरें" : "Latest News"}

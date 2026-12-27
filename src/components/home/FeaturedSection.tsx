@@ -1,3 +1,4 @@
+import { publishedNews } from "@/lib/news";
 import { prisma } from "@/lib/prisma";
 import { LeftHeadlines } from "@/components/home/LeftHeadlines";
 import { FeaturedCarousel } from "@/components/home/FeaturedCarousel";
@@ -8,10 +9,10 @@ interface FeaturedSectionProps {
     lang: SupportedLanguage;
 }
 
-export async function FeaturedSection({ lang }: FeaturedSectionProps) {
+export function getFeatured(lang: SupportedLanguage) {
     // Live data query: Fetch featured articles for center carousel
-    const featuredArticles = await prisma.article.findMany({
-        where: { status: "PUBLISHED" },
+    return prisma.article.findMany({
+        where: publishedNews(lang),
         include: {
             author: { select: { name: true } },
             category: true,
@@ -20,6 +21,11 @@ export async function FeaturedSection({ lang }: FeaturedSectionProps) {
         take: 5,
     });
 
+}
+
+export function FeaturedSection({ lang, featuredArticles }: FeaturedSectionProps & {
+    featuredArticles: Awaited<ReturnType<typeof getFeatured>>;
+}) {
     return (
         <section className="hero-grid-section">
             <div className="hero-grid-container">
@@ -30,9 +36,9 @@ export async function FeaturedSection({ lang }: FeaturedSectionProps) {
                     </aside>
 
                     {/* Center Column: Featured Carousel */}
-                    <main className="hero-center-col">
+                    <div className="hero-center-col">
                         <FeaturedCarousel articles={featuredArticles} lang={lang} />
-                    </main>
+                    </div>
 
                     {/* Right Column: Trending News */}
                     <aside className="hero-right-col">
@@ -43,4 +49,3 @@ export async function FeaturedSection({ lang }: FeaturedSectionProps) {
         </section>
     );
 }
-

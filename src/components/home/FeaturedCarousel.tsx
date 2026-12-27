@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import Image from "next/image";
+
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { SupportedLanguage } from "@/lib/utils";
@@ -48,7 +48,7 @@ export function FeaturedCarousel({ articles, lang }: FeaturedCarouselProps) {
 
     if (!articles || articles.length === 0) return null;
 
-    const current = articles[currentIndex];
+    const current = articles[currentIndex] ?? articles[0];
     const title = (isHindi ? current.titleHi : current.titleEn) || "";
     const excerpt = (isHindi ? current.excerptHi : current.excerptEn) || "";
     const slug = (isHindi ? current.slugHi : current.slugEn) || "";
@@ -79,9 +79,8 @@ export function FeaturedCarousel({ articles, lang }: FeaturedCarouselProps) {
                 {/* Gradient Scrim Overlay */}
                 <div className="carousel-scrim-overlay" />
 
-                {/* Top-Left LIVE Badge */}
                 <div className="carousel-top-badge">
-                    <span className="badge-live-hero">LIVE</span>
+                    <span className="badge-live-hero">{isHindi ? current.category.nameHi : current.category.nameEn}</span>
                 </div>
 
                 {/* Overlaid Headline & Subhead Content */}

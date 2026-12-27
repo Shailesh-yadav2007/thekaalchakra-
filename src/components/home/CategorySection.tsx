@@ -1,3 +1,5 @@
+import { formatRelativeTime } from "@/lib/utils";
+import { publishedNews } from "@/lib/news";
 import { prisma } from "@/lib/prisma";
 import Link from "next/link";
 import { Play, ChevronRight } from "lucide-react";
@@ -5,16 +7,15 @@ import type { SupportedLanguage } from "@/lib/utils";
 
 interface CategorySectionProps {
     lang: SupportedLanguage;
-    categorySlug?: string;
 }
 
 export async function CategorySection({ lang }: CategorySectionProps) {
     const isHindi = lang === "hindi";
 
     // 1. Fetch articles for देश (India)
-    const deshArticles = await prisma.article.findMany({
+    const desh = await prisma.article.findMany({
         where: {
-            status: "PUBLISHED",
+            ...publishedNews(lang),
             category: { slugEn: { in: ["india", "desh", "national"] } },
         },
         include: { category: true },
@@ -22,18 +23,10 @@ export async function CategorySection({ lang }: CategorySectionProps) {
         take: 3,
     });
 
-    // Fallback for deshArticles if specific category is empty
-    const desh = deshArticles.length > 0 ? deshArticles : await prisma.article.findMany({
-        where: { status: "PUBLISHED" },
-        include: { category: true },
-        orderBy: { publishedAt: "desc" },
-        take: 3,
-    });
-
     // 2. Fetch articles for राज्य (State)
-    const rajyaArticles = await prisma.article.findMany({
+    const rajya = await prisma.article.findMany({
         where: {
-            status: "PUBLISHED",
+            ...publishedNews(lang),
             category: { slugEn: { in: ["state", "rajya", "local"] } },
         },
         include: { category: true },
@@ -41,27 +34,27 @@ export async function CategorySection({ lang }: CategorySectionProps) {
         take: 3,
     });
 
-    const rajya = rajyaArticles.length > 0 ? rajyaArticles : desh;
+
 
     // 3. Fetch video article for वीडियो (Videos)
     const videoArticle = await prisma.article.findFirst({
         where: {
-            status: "PUBLISHED",
+            ...publishedNews(lang),
             category: { slugEn: { in: ["video", "videos", "multimedia"] } },
         },
         include: { category: true },
         orderBy: { publishedAt: "desc" },
-    }) || desh[0];
+    });
 
     // 4. Fetch editorial article for संपादकीय (Editorial)
     const editorialArticle = await prisma.article.findFirst({
         where: {
-            status: "PUBLISHED",
+            ...publishedNews(lang),
             category: { slugEn: { in: ["editorial", "opinion", "vichar"] } },
         },
-        include: { category: true, author: true },
+        include: { category: true, author: { select: { name: true } } },
         orderBy: { publishedAt: "desc" },
-    }) || desh[1] || desh[0];
+    });
 
     return (
         <section className="four-category-section">
@@ -74,18 +67,18 @@ export async function CategorySection({ lang }: CategorySectionProps) {
                                 <span className="accent-bar" />
                                 <h2 className="column-title">{isHindi ? "देश" : "India"}</h2>
                             </div>
-                            <Link href={`/${lang}/india`} className="column-see-more">
+                            {desh[0] && <Link href={`/${lang}/${desh[0].category.slugEn}`} className="column-see-more">
                                 <span>{isHindi ? "और देखें" : "See All"}</span>
                                 <ChevronRight size={14} />
-                            </Link>
+                            </Link>}
                         </div>
 
                         <div className="cat-stacked-list">
-                            {desh.map((article, idx) => {
+                            {!desh.length && <p className="text-sm py-3">{isHindi ? "अभी कोई खबर नहीं है।" : "No stories yet."}</p>}
+                            {desh.map((article) => {
                                 const title = (isHindi ? article.titleHi : article.titleEn) || "";
                                 const slug = (isHindi ? article.slugHi : article.slugEn) || "";
                                 const catSlug = (isHindi ? article.category?.slugHi : article.category?.slugEn) || "india";
-                                const times = ["1h ago", "2h ago", "3h ago"];
 
                                 return (
                                     <div key={article.id} className="cat-stacked-card">
@@ -98,7 +91,7 @@ export async function CategorySection({ lang }: CategorySectionProps) {
                                             <h3 className="cat-card-title">
                                                 <Link href={`/${lang}/${catSlug}/${slug}`}>{title}</Link>
                                             </h3>
-                                            <span className="cat-card-time">{times[idx % times.length]}</span>
+                                            <span className="cat-card-time">{formatRelativeTime(article.publishedAt, lang)}</span>
                                         </div>
                                     </div>
                                 );
@@ -113,18 +106,18 @@ export async function CategorySection({ lang }: CategorySectionProps) {
                                 <span className="accent-bar" />
                                 <h2 className="column-title">{isHindi ? "राज्य" : "State"}</h2>
                             </div>
-                            <Link href={`/${lang}/state`} className="column-see-more">
+                            {rajya[0] && <Link href={`/${lang}/${rajya[0].category.slugEn}`} className="column-see-more">
                                 <span>{isHindi ? "और देखें" : "See All"}</span>
                                 <ChevronRight size={14} />
-                            </Link>
+                            </Link>}
                         </div>
 
                         <div className="cat-stacked-list">
-                            {rajya.map((article, idx) => {
+                            {!rajya.length && <p className="text-sm py-3">{isHindi ? "अभी कोई खबर नहीं है।" : "No stories yet."}</p>}
+                            {rajya.map((article) => {
                                 const title = (isHindi ? article.titleHi : article.titleEn) || "";
                                 const slug = (isHindi ? article.slugHi : article.slugEn) || "";
                                 const catSlug = (isHindi ? article.category?.slugHi : article.category?.slugEn) || "state";
-                                const times = ["1h ago", "2h ago", "3h ago"];
 
                                 return (
                                     <div key={article.id} className="cat-stacked-card">
@@ -137,7 +130,7 @@ export async function CategorySection({ lang }: CategorySectionProps) {
                                             <h3 className="cat-card-title">
                                                 <Link href={`/${lang}/${catSlug}/${slug}`}>{title}</Link>
                                             </h3>
-                                            <span className="cat-card-time">{times[idx % times.length]}</span>
+                                            <span className="cat-card-time">{formatRelativeTime(article.publishedAt, lang)}</span>
                                         </div>
                                     </div>
                                 );
@@ -176,13 +169,12 @@ export async function CategorySection({ lang }: CategorySectionProps) {
                                                 <Play size={20} className="fill-white text-white ml-0.5" />
                                             </div>
                                         </div>
-                                        <span className="video-duration-badge">02:45</span>
                                     </Link>
 
                                     <h3 className="video-card-title">
                                         <Link href={`/${lang}/${catSlug}/${slug}`}>{title}</Link>
                                     </h3>
-                                    <span className="cat-card-time">5h ago</span>
+                                    <span className="cat-card-time">{formatRelativeTime(videoArticle.publishedAt, lang)}</span>
                                 </div>
                             );
                         })()}
@@ -195,10 +187,10 @@ export async function CategorySection({ lang }: CategorySectionProps) {
                                 <span className="accent-bar" />
                                 <h2 className="column-title">{isHindi ? "संपादकीय" : "Editorial"}</h2>
                             </div>
-                            <Link href={`/${lang}/editorial`} className="column-see-more">
+                            {editorialArticle && <Link href={`/${lang}/${editorialArticle.category.slugEn}`} className="column-see-more">
                                 <span>{isHindi ? "और देखें" : "See All"}</span>
                                 <ChevronRight size={14} />
-                            </Link>
+                            </Link>}
                         </div>
 
                         {editorialArticle && (() => {
@@ -222,8 +214,8 @@ export async function CategorySection({ lang }: CategorySectionProps) {
                                     <div className="editorial-byline-row">
                                         <div className="editorial-mark">K</div>
                                         <div className="editorial-byline-text">
-                                            <span className="byline-role">{isHindi ? "संपादक" : "Editor"}</span>
-                                            <span className="byline-name">{isHindi ? "द कालचक्र" : "The Kaalchakra"}</span>
+                                            <span className="byline-role">{isHindi ? "लेखक" : "Author"}</span>
+                                            <span className="byline-name">{editorialArticle.author.name}</span>
                                         </div>
                                     </div>
                                 </div>
@@ -235,4 +227,3 @@ export async function CategorySection({ lang }: CategorySectionProps) {
         </section>
     );
 }
-

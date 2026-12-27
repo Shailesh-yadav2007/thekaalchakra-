@@ -1,3 +1,4 @@
+import { publishedNews } from "@/lib/news";
 import { prisma } from "@/lib/prisma";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
@@ -13,7 +14,7 @@ export async function TrendingNews({ lang }: TrendingNewsProps) {
 
     // Live data query: Fetch top 5 trending articles ordered by comments count or recency
     const trendingArticles = await prisma.article.findMany({
-        where: { status: "PUBLISHED" },
+        where: publishedNews(lang),
         include: {
             category: true,
             _count: { select: { comments: true } },

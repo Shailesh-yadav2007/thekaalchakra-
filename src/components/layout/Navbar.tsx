@@ -18,36 +18,16 @@ interface NavbarProps {
     lang: SupportedLanguage;
 }
 
-interface StockData {
-    name: string;
-    value: string;
-    change: string;
-    isPositive: boolean;
-}
-
-const XIcon = ({ size = 14 }: { size?: number }) => (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor">
-        <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-    </svg>
-);
-
 export function Navbar({ lang }: NavbarProps) {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const [isSearchOpen, setIsSearchOpen] = useState(false);
     const { alternatePath } = useAlternatePath();
     const isHindi = lang === "hindi";
 
-    // Stock ticker data source
-    const stock: StockData = {
-        name: "NIFTY",
-        value: "24,323.50",
-        change: "+0.56% ↑",
-        isPositive: true,
-    };
-
     // Dates
     const now = new Date();
     const gregorianHindi = now.toLocaleDateString("hi-IN", {
+        timeZone: "Asia/Kolkata",
         weekday: "long",
         day: "numeric",
         month: "long",
@@ -55,13 +35,13 @@ export function Navbar({ lang }: NavbarProps) {
     });
 
     const gregorianEnglish = now.toLocaleDateString("en-US", {
+        timeZone: "Asia/Kolkata",
         weekday: "long",
         month: "long",
         day: "numeric",
         year: "numeric",
     });
 
-    const panchangDate = isHindi ? "आषाढ़ शुक्ल पक्ष, चतुर्थी" : "Ashadha Shukla Paksha, Chaturthi";
 
     return (
         <header className="header-wrapper">
@@ -96,9 +76,7 @@ export function Navbar({ lang }: NavbarProps) {
                             <a href={siteConfig.social.facebook} target="_blank" rel="noopener noreferrer" className="social-icon-link" aria-label="Facebook">
                                 <Facebook size={14} />
                             </a>
-                            <a href={siteConfig.social.twitter} target="_blank" rel="noopener noreferrer" className="social-icon-link" aria-label="X">
-                                <XIcon size={14} />
-                            </a>
+
                         </div>
                     </div>
                 </div>
@@ -128,16 +106,16 @@ export function Navbar({ lang }: NavbarProps) {
 
                         <div className="header-date-block hidden md:flex">
                             <span className="gregorian-date">{gregorianEnglish}</span>
-                            <span className="panchang-date">{panchangDate}</span>
+
                         </div>
                     </div>
 
                     {/* Center Block: Animated Kaalchakra Logo */}
                     <div className="header-center-block">
-                        <KaalchakraLogo lang={lang} size="md" showTagline={true} />
+                        <KaalchakraLogo lang={lang} size="lg" showTagline={true} />
                     </div>
 
-                    {/* Right Block: Buttons & Stock Ticker */}
+                    {/* Right Block: Buttons & market link */}
                     <div className="header-right-block">
                         <div className="header-buttons-row">
                             <Link href={`/${lang}/e-paper`} className="btn-epaper-red">
@@ -151,13 +129,10 @@ export function Navbar({ lang }: NavbarProps) {
                             </Link>
                         </div>
 
-                        <div className="stock-ticker-row hidden lg:flex">
-                            <span className="stock-name">{stock.name}</span>
-                            <span className="stock-value">{stock.value}</span>
-                            <span className={`stock-change ${stock.isPositive ? "positive" : "negative"}`}>
-                                {stock.change}
-                            </span>
-                        </div>
+                        <a href="https://www.nseindia.com/" target="_blank" rel="noopener noreferrer"
+                            className="hidden lg:inline text-xs underline">
+                            {isHindi ? "बाज़ार देखें · NSE ↗" : "Market updates · NSE ↗"}
+                        </a>
                     </div>
                 </div>
             </div>
@@ -295,18 +270,16 @@ export function Navbar({ lang }: NavbarProps) {
                         {/* Drawer Footer: Socials & Dark Mode */}
                         <div className="p-4 border-t border-[var(--color-border)] bg-[var(--color-bg-secondary)] flex items-center justify-between">
                             <div className="flex items-center gap-3 text-[var(--color-text)]">
-                                <a href={siteConfig.social.youtube} target="_blank" rel="noopener noreferrer" className="p-2 hover:text-red-600">
+                                <a aria-label="youtube" href={siteConfig.social.youtube} target="_blank" rel="noopener noreferrer" className="p-2 hover:text-red-600">
                                     <Youtube size={18} />
                                 </a>
-                                <a href={siteConfig.social.instagram} target="_blank" rel="noopener noreferrer" className="p-2 hover:text-pink-600">
+                                <a aria-label="instagram" href={siteConfig.social.instagram} target="_blank" rel="noopener noreferrer" className="p-2 hover:text-pink-600">
                                     <Instagram size={18} />
                                 </a>
-                                <a href={siteConfig.social.facebook} target="_blank" rel="noopener noreferrer" className="p-2 hover:text-blue-600">
+                                <a aria-label="facebook" href={siteConfig.social.facebook} target="_blank" rel="noopener noreferrer" className="p-2 hover:text-blue-600">
                                     <Facebook size={18} />
                                 </a>
-                                <a href={siteConfig.social.twitter} target="_blank" rel="noopener noreferrer" className="p-2 hover:text-gray-900 dark:hover:text-white">
-                                    <XIcon size={16} />
-                                </a>
+
                             </div>
 
                             <div className="flex items-center gap-2">
@@ -322,5 +295,3 @@ export function Navbar({ lang }: NavbarProps) {
         </header>
     );
 }
-
-

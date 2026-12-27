@@ -1,3 +1,4 @@
+import { publishedNews } from "@/lib/news";
 import { prisma } from "@/lib/prisma";
 import Link from "next/link";
 import { Clock, ChevronRight } from "lucide-react";
@@ -13,7 +14,7 @@ export async function LeftHeadlines({ lang }: LeftHeadlinesProps) {
 
     // Live data query: Fetch top 3 latest published articles for Left Column
     const articles = await prisma.article.findMany({
-        where: { status: "PUBLISHED" },
+        where: publishedNews(lang),
         include: { category: true },
         orderBy: { publishedAt: "desc" },
         take: 3,
@@ -29,7 +30,7 @@ export async function LeftHeadlines({ lang }: LeftHeadlinesProps) {
                     <span className="accent-bar" />
                     <h2 className="column-title">{isHindi ? "मुख्य ख़बरें" : "Top Headlines"}</h2>
                 </div>
-                <Link href={`/${lang}`} className="column-see-more">
+                <Link href="#latest-news" className="column-see-more">
                     <span>{isHindi ? "और देखें" : "See All"}</span>
                     <ChevronRight size={14} />
                 </Link>
@@ -37,22 +38,17 @@ export async function LeftHeadlines({ lang }: LeftHeadlinesProps) {
 
             {/* List of cards */}
             <div className="headlines-list">
-                {articles.map((article, idx) => {
+                {articles.map((article) => {
                     const title = (isHindi ? article.titleHi : article.titleEn) || "";
                     const excerpt = (isHindi ? article.excerptHi : article.excerptEn) || "";
                     const slug = (isHindi ? article.slugHi : article.slugEn) || "";
                     const catSlug = (isHindi ? article.category.slugHi : article.category.slugEn) || "news";
-                    const isLive = article.isBreaking || idx === 0;
                     const formattedTime = formatRelativeTime(article.publishedAt, lang);
 
                     return (
                         <div key={article.id} className="headline-card">
                             <div className="card-badge-row">
-                                {isLive ? (
-                                    <span className="badge-live-sm">LIVE</span>
-                                ) : (
-                                    <span className="badge-cat-sm">{isHindi ? "विश्लेषण" : "Analysis"}</span>
-                                )}
+                                <span className="badge-cat-sm">{isHindi ? article.category.nameHi : article.category.nameEn}</span>
                                 {formattedTime && <span className="card-rel-time">{formattedTime}</span>}
                             </div>
 

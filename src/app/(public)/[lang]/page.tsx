@@ -1,7 +1,7 @@
 import { Metadata } from "next";
 import { siteConfig } from "@/config/site";
 import { BreakingTicker } from "@/components/home/BreakingTicker";
-import { FeaturedSection } from "@/components/home/FeaturedSection";
+import { FeaturedSection, getFeatured } from "@/components/home/FeaturedSection";
 import { LatestNews } from "@/components/home/LatestNews";
 import { CategorySection } from "@/components/home/CategorySection";
 import { Sidebar } from "@/components/home/Sidebar";
@@ -31,13 +31,29 @@ export async function generateMetadata({ params }: HomePageProps): Promise<Metad
 export default async function HomePage({ params }: HomePageProps) {
     const { lang } = await params;
 
+    const featured = await getFeatured(lang as SupportedLanguage).catch((error) => {
+        console.error("Homepage articles unavailable", error?.code || error?.name);
+        return null;
+    });
+    if (!featured) {
+        const hindi = lang === "hindi";
+        return (
+            <section className="container py-12 text-center" role="status">
+                <h1 className="text-2xl font-bold">{hindi ? "अभी खबरें लोड नहीं हो सकीं" : "News is temporarily unavailable"}</h1>
+                <div className="mt-6 flex flex-wrap justify-center gap-6 underline">
+                    <a href={`/${lang}`}>{hindi ? "फिर कोशिश करें" : "Try again"}</a>
+                    <a href={`/${lang}/videos`}>{hindi ? "वीडियो देखें" : "Watch videos"}</a>
+                </div>
+            </section>
+        );
+    }
     return (
         <>
             {/* Breaking News Ticker */}
             <BreakingTicker lang={lang as SupportedLanguage} />
 
             {/* Featured Stories */}
-            <FeaturedSection lang={lang as SupportedLanguage} />
+            <FeaturedSection featuredArticles={featured} lang={lang as SupportedLanguage} />
 
             {/* Main Content Grid */}
             <div className="container">
@@ -47,18 +63,7 @@ export default async function HomePage({ params }: HomePageProps) {
                         <LatestNews lang={lang as SupportedLanguage} />
 
                         {/* Category Sections */}
-                        <CategorySection
-                            lang={lang as SupportedLanguage}
-                            categorySlug="politics"
-                        />
-                        <CategorySection
-                            lang={lang as SupportedLanguage}
-                            categorySlug="technology"
-                        />
-                        <CategorySection
-                            lang={lang as SupportedLanguage}
-                            categorySlug="sports"
-                        />
+                        <CategorySection lang={lang as SupportedLanguage} />
                     </div>
 
                     {/* Sidebar */}
