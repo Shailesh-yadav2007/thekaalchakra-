@@ -1,5 +1,7 @@
 "use client";
 
+import { Node } from "@tiptap/core";
+import { extractYouTubeId } from "@/lib/youtube";
 import { useEditor, EditorContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import Link from "@tiptap/extension-link";
@@ -11,6 +13,32 @@ import {
     Undo, Redo, RemoveFormatting, Loader2,
 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
+
+// Recognize both previously saved embeds and new ones on every edit.
+const YouTubeBlock = Node.create({
+    name: "youtubeVideo",
+    group: "block",
+    atom: true,
+    addAttributes() {
+        return { videoId: { default: null, rendered: false } };
+    },
+    parseHTML() {
+        return [{
+            tag: "iframe[src]",
+            getAttrs: el => {
+                const videoId = extractYouTubeId(el.getAttribute("src") || "");
+                return videoId ? { videoId } : false;
+            },
+        }];
+    },
+    renderHTML({ node }) {
+        return ["iframe", {
+            src: "https://www.youtube-nocookie.com/embed/" + node.attrs.videoId,
+            title: "YouTube video", loading: "lazy", allowfullscreen: "true",
+            class: "w-full aspect-video rounded-lg my-4",
+        }];
+    },
+});
 
 interface RichTextEditorProps {
     value: string;
@@ -26,7 +54,9 @@ export function RichTextEditor({ value, onChange, placeholder, dir = "ltr" }: Ri
     const editor = useEditor({
         immediatelyRender: false,
         extensions: [
+            YouTubeBlock,
             StarterKit.configure({
+                link: false,
                 heading: { levels: [1, 2, 3] },
                 bulletList: {},
                 orderedList: {},
@@ -250,4 +280,3 @@ function ToolBtn({
         </button>
     );
 }
-

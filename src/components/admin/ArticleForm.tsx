@@ -44,17 +44,6 @@ export function ArticleForm({ article, categories, tags, userRole }: ArticleForm
         setYoutubeId(id);
     };
 
-    const insertYoutubeEmbedToBody = () => {
-        if (!youtubeId) return;
-        const iframeHtml = `<div className="youtube-embed-wrapper my-6 aspect-video relative rounded-xl overflow-hidden shadow-md"><iframe src="https://www.youtube-nocookie.com/embed/${youtubeId}" title="YouTube Video Player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen className="w-full h-full"></iframe></div>`;
-        if (activeTab === "english") {
-            handleChange("bodyEn", (formData.bodyEn || "") + iframeHtml);
-        } else {
-            handleChange("bodyHi", (formData.bodyHi || "") + iframeHtml);
-        }
-        alert("YouTube video embedded into article content!");
-    };
-
     const [formData, setFormData] = useState({
         titleEn: article?.titleEn || "",
         titleHi: article?.titleHi || "",
@@ -137,6 +126,21 @@ export function ArticleForm({ article, categories, tags, userRole }: ArticleForm
             return updated;
         });
     };
+
+    const bodyKey = activeTab === "english" ? "bodyEn" : "bodyHi";
+    const body: string = formData[bodyKey] || "";
+    const embeds = Array.from(body.matchAll(/<iframe\b[^>]*\bsrc=["']([^"']+)["'][^>]*>\s*<\/iframe>/gi))
+        .filter(match => extractYouTubeId(match[1]));
+
+    function updateVideo(index?: number, remove = false) {
+        if (!remove && !youtubeId) return;
+        const html = remove ? "" : `<iframe src="https://www.youtube-nocookie.com/embed/${youtubeId}" title="YouTube video" allowfullscreen></iframe>`;
+        const match = index === undefined ? undefined : embeds[index];
+        const next = match ? body.slice(0, match.index) + html + body.slice(match.index! + match[0].length)
+            : body + html + "<p></p>";
+        handleChange(bodyKey, next);
+        handleYoutubeUrlChange("");
+    }
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -390,6 +394,18 @@ export function ArticleForm({ article, categories, tags, userRole }: ArticleForm
                                 placeholder="https://www.youtube.com/watch?v=..."
                             />
                         </div>
+                        {youtubeUrl.trim() && !youtubeId && (
+                            <p role="alert" className="text-sm text-red-600">Paste a YouTube video link, not a channel URL.</p>
+                        )}
+                        {embeds.map((match, i) => (
+                            <div key={i} className="my-2 flex flex-wrap gap-3 items-center text-sm">
+                                <span>{activeTab} · Video {i + 1} ({extractYouTubeId(match[1])})</span>
+                                <button type="button" className="underline disabled:opacity-50" disabled={!youtubeId}
+                                    onClick={() => updateVideo(i)}>Replace with preview</button>
+                                <button type="button" className="text-red-600 underline"
+                                    onClick={() => updateVideo(i, true)}>Remove</button>
+                            </div>
+                        ))}
                         {youtubeId && (
                             <div className="youtube-preview mt-3 rounded-lg overflow-hidden border border-gray-200 dark:border-zinc-700">
                                 <div className="aspect-video relative bg-black">
@@ -405,10 +421,10 @@ export function ArticleForm({ article, categories, tags, userRole }: ArticleForm
                                     <span>Video ID: {youtubeId}</span>
                                     <button
                                         type="button"
-                                        onClick={insertYoutubeEmbedToBody}
+                                        onClick={() => updateVideo()}
                                         className="text-red-600 font-semibold hover:underline"
                                     >
-                                        Insert Into Body
+                                        Insert into {activeTab === "english" ? "English" : "Hindi"} body
                                     </button>
                                 </div>
                             </div>
