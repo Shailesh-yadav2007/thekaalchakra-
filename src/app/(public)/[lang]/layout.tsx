@@ -21,7 +21,7 @@ export default async function LangLayout({ children, params }: LangLayoutProps) 
 
     return (
         <AlternatePathProvider>
-            <div className="min-h-screen flex flex-col pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0">
+            <div lang={lang === "hindi" ? "hi" : "en"} className="min-h-screen flex flex-col pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0">
                 <Navbar lang={lang as SupportedLanguage} />
                 <main className="flex-1">{children}</main>
                 <Footer lang={lang as SupportedLanguage} />

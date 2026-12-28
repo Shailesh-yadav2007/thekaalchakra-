@@ -1,3 +1,5 @@
+import { NewsImage } from "@/components/article/NewsImage";
+import { ReaderTools } from "@/components/article/ReaderTools";
 import { cache } from "react";
 import { NewsUnavailable } from "@/components/article/NewsUnavailable";
 import { publishedNews } from "@/lib/news";
@@ -28,6 +30,7 @@ const getStory = cache(async (lang: SupportedLanguage, slug: string) => {
             tags: { include: { tag: true } },
             comments: {
                 where: { approved: true },
+                select: { id: true, authorName: true, body: true, createdAt: true },
                 orderBy: { createdAt: "desc" },
             },
         },
@@ -85,8 +88,8 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
     const body = isHindi ? article.bodyHi : article.bodyEn;
     const categoryName = isHindi ? article.category.nameHi : article.category.nameEn;
     const categorySlug = isHindi ? article.category.slugHi : article.category.slugEn;
-const wordCount = (body || "").replace(/<[^>]*>/g, "").trim().split(/\s+/).length;
-const readingTime = Math.max(1, Math.ceil(wordCount / 200));
+    const wordCount = (body || "").replace(/<[^>]*>/g, "").trim().split(/\s+/).length;
+    const readingTime = Math.max(1, Math.ceil(wordCount / 200));
     // JSON-LD Schema markup
     const jsonLd = {
         "@context": "https://schema.org",
@@ -112,8 +115,8 @@ const readingTime = Math.max(1, Math.ceil(wordCount / 200));
         : (article.slugHi && article.category.slugHi ? `/hindi/${article.category.slugHi}/${article.slugHi}` : (article.category.slugHi ? `/hindi/${article.category.slugHi}` : '/hindi'));
 
     return (
-        <> 
-             <ReadingProgress />
+        <>
+            <ReadingProgress />
             <SetAlternatePath path={alternatePath} />
             <script
                 type="application/ld+json"
@@ -121,6 +124,7 @@ const readingTime = Math.max(1, Math.ceil(wordCount / 200));
             />
 
             <article className="container article-page">
+                <ReaderTools title={title || ""} hi={isHindi} category={`/${lang}/${categorySlug}`} count={article.comments.length} />
                 {/* Breadcrumb */}
                 <nav className="breadcrumb" aria-label="Breadcrumb">
                     <a href={`/${lang}`}>{isHindi ? "होम" : "Home"}</a>
@@ -142,11 +146,11 @@ const readingTime = Math.max(1, Math.ceil(wordCount / 200));
                             {article.publishedAt && (
                                 <time dateTime={article.publishedAt.toISOString()}>
                                     {formatDate(article.publishedAt, lang as SupportedLanguage)}
-                               </time> 
-                            )} 
+                                </time>
+                            )}
                             <span className="reading-time">
-  • 🕒 {readingTime} min read
-</span>
+                                · {readingTime} {isHindi ? "मिनट" : "min read"}
+                            </span>
                         </div>
                         <ShareButtons
                             url={`${siteConfig.url}/${lang}/${categorySlug}/${slug}`}
@@ -158,16 +162,16 @@ const readingTime = Math.max(1, Math.ceil(wordCount / 200));
                 {/* Featured Image */}
                 {article.featuredImage && (
                     <figure className="article-featured-image">
-                        <img
+                        <NewsImage sizes="(max-width: 800px) 94vw, 768px"
                             src={article.featuredImage}
                             alt={title || "Article image"}
-                            loading="eager"
+                            priority
                         />
                     </figure>
                 )}
 
                 {/* Article Body */}
-                <ArticleContent content={body || ""} />
+                <ArticleContent content={body || ""} hindi={isHindi} />
 
                 {/* Tags */}
                 {article.tags.length > 0 && (

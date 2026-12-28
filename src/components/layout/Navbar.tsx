@@ -1,7 +1,9 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import Link from "next/link";
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
+import { sectionForSlug } from "@/config/categories";
 import { mainNavItems } from "@/config/navigation";
 import { siteConfig } from "@/config/site";
 import { LanguageToggle } from "@/components/layout/LanguageToggle";
@@ -10,9 +12,13 @@ import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { useAlternatePath } from "@/components/layout/AlternatePathContext";
 import {
     Search, Home, Menu, X, FileText, User, Facebook, Instagram, Youtube,
-    Info, Phone, Shield, FileCheck, Moon
+    Info, Phone, Shield, FileCheck, Globe2, Landmark, MapPin, Flag, Briefcase, Trophy, Clapperboard, Cpu, GraduationCap, HeartPulse, Newspaper, Star
 } from "lucide-react";
 import type { SupportedLanguage } from "@/lib/utils";
+
+const icons = { "/india": Flag, "/state": MapPin, "/politics": Landmark, "/world": Globe2,
+    "/business": Briefcase, "/sports": Trophy, "/entertainment": Clapperboard, "/technology": Cpu,
+    "/education": GraduationCap, "/health": HeartPulse, "/opinion": Newspaper, "/videos": Youtube, "/special": Star };
 
 interface NavbarProps {
     lang: SupportedLanguage;
@@ -23,6 +29,32 @@ export function Navbar({ lang }: NavbarProps) {
     const [isSearchOpen, setIsSearchOpen] = useState(false);
     const { alternatePath } = useAlternatePath();
     const isHindi = lang === "hindi";
+
+    const pathname = usePathname();
+    const section = pathname.split("/")[2] || "";
+    const sectionInfo = sectionForSlug(section);
+    const active = (href: string) => {
+        const item = href.slice(1);
+        if (section === item || sectionInfo?.variants.includes(item) || (item === "e-paper" && section === "e-newspaper")) return "page" as const;
+        return undefined;
+    };
+    const drawer = useRef<HTMLDialogElement>(null);
+    const rail = useRef<HTMLDivElement>(null);
+    useEffect(() => {
+        const track = rail.current;
+        const selected = track?.querySelector<HTMLElement>('[aria-current="page"]');
+        if (track && selected) track.scrollLeft = Math.max(0, selected.offsetLeft - track.clientWidth / 2 + selected.offsetWidth / 2);
+    }, [pathname]);
+    useEffect(() => {
+        if (!isMenuOpen) return;
+        const dialog = drawer.current;
+        dialog?.showModal();
+        return () => dialog?.close();
+    }, [isMenuOpen]);
+    function openMenu() {
+        setIsSearchOpen(false);
+        setIsMenuOpen(true);
+    }
 
     // Dates
     const now = new Date();
@@ -52,7 +84,7 @@ export function Navbar({ lang }: NavbarProps) {
                     <div className="utility-left">
                         <time className="utility-date">{gregorianHindi}</time>
                         <span className="opacity-40">|</span>
-                        <Link href={`/${lang}/e-paper`} className="epaper-live-link">
+                        <Link prefetch={false} href={`/${lang}/e-paper`} className="epaper-live-link">
                             <span>{isHindi ? "आज का ई-अखबार" : "Today's E-Paper"}</span>
                             <span className="live-dot" />
                         </Link>
@@ -88,19 +120,19 @@ export function Navbar({ lang }: NavbarProps) {
                     {/* Left Block: Mobile Drawer Trigger + Search + Dates */}
                     <div className="header-left-block">
                         <button
-                            onClick={() => setIsMenuOpen(!isMenuOpen)}
+                            onClick={openMenu} aria-expanded={isMenuOpen}
                             className="p-1.5 text-[var(--color-text)] hover:text-[var(--color-primary)] transition-colors md:hidden"
                             aria-label="Toggle Menu"
                         >
-                            {isMenuOpen ? <X size={22} /> : <Menu size={22} />}
+                            {isMenuOpen ? <X size={22} /> : <Menu size={23} />}
                         </button>
 
                         <button
                             onClick={() => setIsSearchOpen(!isSearchOpen)}
                             className="search-trigger-btn"
-                            aria-label="Search"
+                            aria-label="Search" aria-expanded={isSearchOpen}
                         >
-                            <Search size={18} />
+                            <Search size={20} />
                             <span className="hidden sm:inline">{isHindi ? "खोजें" : "Search"}</span>
                         </button>
 
@@ -118,12 +150,12 @@ export function Navbar({ lang }: NavbarProps) {
                     {/* Right Block: Buttons & market link */}
                     <div className="header-right-block">
                         <div className="header-buttons-row">
-                            <Link href={`/${lang}/e-paper`} className="btn-epaper-red">
+                            <Link prefetch={false} href={`/${lang}/e-paper`} className="btn-epaper-red" aria-label={isHindi ? "ई-पेपर" : "E-Paper"}>
                                 <FileText size={16} />
-                                <span>{isHindi ? "ई-अखबार" : "E-Paper"}</span>
+                                <span>{isHindi ? "ई-पेपर" : "E-Paper"}</span>
                             </Link>
 
-                            <Link href="/admin/login" className="btn-login-outline hidden sm:flex">
+                            <Link prefetch={false} href="/admin/login" className="btn-login-outline hidden sm:flex">
                                 <User size={16} />
                                 <span>{isHindi ? "लॉग इन" : "Log In"}</span>
                             </Link>
@@ -146,11 +178,11 @@ export function Navbar({ lang }: NavbarProps) {
                                 type="search"
                                 name="q"
                                 placeholder={isHindi ? "खबरें खोजें..." : "Search news..."}
-                                className="search-input"
+                                className="search-input" required aria-label={isHindi ? "खबरें खोजें" : "Search news"} onKeyDown={e => { if (e.key === "Escape") setIsSearchOpen(false); }}
                                 autoFocus
                             />
-                            <button type="submit" className="search-submit">
-                                <Search size={18} />
+                            <button type="submit" className="search-submit" aria-label={isHindi ? "खोजें" : "Submit search"}>
+                                <Search size={20} />
                             </button>
                         </form>
                     </div>
@@ -161,17 +193,18 @@ export function Navbar({ lang }: NavbarProps) {
             <nav className="primary-nav-bar">
                 <div className="primary-nav-inner">
                     {/* Active Home Icon */}
-                    <Link href={`/${lang}`} className="nav-home-btn" aria-label="Home">
+                    <Link prefetch={false} href={`/${lang}`} className="nav-home-btn" aria-label="Home">
                         <Home size={18} />
                     </Link>
 
                     {/* Horizontal Categories Scroll */}
-                    <div className="primary-nav-list">
+                    <div className="primary-nav-list" ref={rail}>
+                        <Link prefetch={false} href={`/${lang}`} aria-current={active("/")} className="primary-nav-link rail-home">{isHindi ? "होम" : "Home"}</Link>
                         {mainNavItems.map((item) => (
-                            <Link
+                            <Link prefetch={false}
                                 key={item.href}
                                 href={`/${lang}${item.href}`}
-                                className="primary-nav-link"
+                                className="primary-nav-link" aria-current={active(item.href)}
                             >
                                 {isHindi ? item.labelHi : item.label}
                             </Link>
@@ -180,7 +213,7 @@ export function Navbar({ lang }: NavbarProps) {
 
                     {/* All Categories Drawer Trigger */}
                     <button
-                        onClick={() => setIsMenuOpen(!isMenuOpen)}
+                        onClick={openMenu} aria-expanded={isMenuOpen}
                         className="nav-menu-btn"
                         aria-label="Toggle Category Menu"
                     >
@@ -189,108 +222,45 @@ export function Navbar({ lang }: NavbarProps) {
                 </div>
             </nav>
 
-            {/* Mobile / Full Menu Slide Drawer (Matching Design Mockup) */}
             {isMenuOpen && (
-                <div className="fixed inset-0 z-50 flex bg-black/60 backdrop-blur-xs transition-opacity" onClick={() => setIsMenuOpen(false)}>
-                    <div
-                        className="relative w-4/5 max-w-sm bg-[var(--color-bg)] h-full shadow-2xl flex flex-col overflow-y-auto"
-                        onClick={(e) => e.stopPropagation()}
-                    >
-                        {/* Drawer Header */}
-                        <div className="p-4 border-b border-[var(--color-border)] flex items-center justify-between">
+                <dialog className="news-drawer" ref={drawer} aria-label={isHindi ? "मेन्यू" : "Menu"}
+                    onCancel={() => setIsMenuOpen(false)}
+                    onClick={e => { if (e.target === e.currentTarget) setIsMenuOpen(false); }}>
+                    <div className="drawer-body" onClick={e => {
+                        if ((e.target as Element).closest("a")) setIsMenuOpen(false);
+                    }}>
+                        <div className="drawer-header">
                             <KaalchakraLogo lang={lang} size="sm" showTagline={false} />
-                            <button
-                                onClick={() => setIsMenuOpen(false)}
-                                className="p-2 text-[var(--color-text-muted)] hover:text-[var(--color-text)] rounded-full"
-                            >
-                                <X size={20} />
-                            </button>
+                            <button onClick={() => setIsMenuOpen(false)} aria-label="Close menu"><X /></button>
                         </div>
-
-                        {/* Navigation Categories */}
-                        <div className="py-2 flex-1 divide-y divide-[var(--color-border-light)]">
-                            <div className="px-2 py-2">
-                                <Link
-                                    href={`/${lang}`}
-                                    className="flex items-center gap-3 px-4 py-2.5 rounded-lg text-red-600 bg-red-50 dark:bg-red-950/30 font-bold"
-                                    onClick={() => setIsMenuOpen(false)}
-                                >
-                                    <Home size={18} />
-                                    <span>{isHindi ? "होम" : "Home"}</span>
-                                </Link>
-                                {mainNavItems.map((item) => (
-                                    <Link
-                                        key={item.href}
-                                        href={`/${lang}${item.href}`}
-                                        className="flex items-center justify-between px-4 py-2.5 text-sm font-medium text-[var(--color-text)] hover:bg-[var(--color-bg-secondary)] rounded-lg transition-colors"
-                                        onClick={() => setIsMenuOpen(false)}
-                                    >
-                                        <span>{isHindi ? item.labelHi : item.label}</span>
-                                    </Link>
-                                ))}
-                            </div>
-
-                            {/* Informational Section */}
-                            <div className="px-4 py-4 space-y-2 text-sm text-[var(--color-text-secondary)]">
-                                <Link
-                                    href={`/${lang}/about`}
-                                    className="flex items-center gap-3 py-1.5 hover:text-[var(--color-primary)] transition-colors"
-                                    onClick={() => setIsMenuOpen(false)}
-                                >
-                                    <Info size={16} />
-                                    <span>{isHindi ? "हमारे बारे में" : "About Us"}</span>
-                                </Link>
-                                <Link
-                                    href={`/${lang}/contact`}
-                                    className="flex items-center gap-3 py-1.5 hover:text-[var(--color-primary)] transition-colors"
-                                    onClick={() => setIsMenuOpen(false)}
-                                >
-                                    <Phone size={16} />
-                                    <span>{isHindi ? "संपर्क करें" : "Contact Us"}</span>
-                                </Link>
-                                <Link
-                                    href={`/${lang}/privacy-policy`}
-                                    className="flex items-center gap-3 py-1.5 hover:text-[var(--color-primary)] transition-colors"
-                                    onClick={() => setIsMenuOpen(false)}
-                                >
-                                    <Shield size={16} />
-                                    <span>{isHindi ? "गोपनीयता नीति" : "Privacy Policy"}</span>
-                                </Link>
-                                <Link
-                                    href={`/${lang}/terms`}
-                                    className="flex items-center gap-3 py-1.5 hover:text-[var(--color-primary)] transition-colors"
-                                    onClick={() => setIsMenuOpen(false)}
-                                >
-                                    <FileCheck size={16} />
-                                    <span>{isHindi ? "नियम व शर्तें" : "Terms & Conditions"}</span>
-                                </Link>
-                            </div>
+                        <div className="drawer-settings">
+                            <LanguageToggle lang={lang} alternatePath={alternatePath} />
+                            <ThemeToggle />
                         </div>
-
-                        {/* Drawer Footer: Socials & Dark Mode */}
-                        <div className="p-4 border-t border-[var(--color-border)] bg-[var(--color-bg-secondary)] flex items-center justify-between">
-                            <div className="flex items-center gap-3 text-[var(--color-text)]">
-                                <a aria-label="youtube" href={siteConfig.social.youtube} target="_blank" rel="noopener noreferrer" className="p-2 hover:text-red-600">
-                                    <Youtube size={18} />
-                                </a>
-                                <a aria-label="instagram" href={siteConfig.social.instagram} target="_blank" rel="noopener noreferrer" className="p-2 hover:text-pink-600">
-                                    <Instagram size={18} />
-                                </a>
-                                <a aria-label="facebook" href={siteConfig.social.facebook} target="_blank" rel="noopener noreferrer" className="p-2 hover:text-blue-600">
-                                    <Facebook size={18} />
-                                </a>
-
-                            </div>
-
-                            <div className="flex items-center gap-2">
-                                <span className="text-xs text-[var(--color-text-muted)] font-medium">
-                                    {isHindi ? "डार्क मोड" : "Dark Mode"}
-                                </span>
-                                <ThemeToggle />
-                            </div>
+                        <nav>
+                            <Link prefetch={false} href={`/${lang}`} aria-current={active("/")}><Home size={18} />{isHindi ? "होम" : "Home"}</Link>
+                            {mainNavItems.map(item => {
+                                const Icon = icons[item.href as keyof typeof icons] || Newspaper;
+                                return <Link prefetch={false} key={item.href} href={`/${lang}${item.href}`} aria-current={active(item.href)}>
+                                    <Icon size={18} /> {isHindi ? item.labelHi : item.label}
+                                </Link>;
+                            })}
+                            <Link prefetch={false} href={`/${lang}/e-paper`}><FileText size={18} />{isHindi ? "ई-पेपर" : "E-Paper"}</Link>
+                        </nav>
+                        <nav>
+                            <Link prefetch={false} href={`/${lang}/about`}><Info size={17} />{isHindi ? "हमारे बारे में" : "About us"}</Link>
+                            <Link prefetch={false} href={`/${lang}/contact`}><Phone size={17} />{isHindi ? "संपर्क करें" : "Contact"}</Link>
+                            <Link prefetch={false} href={`/${lang}/privacy-policy`}><Shield size={17} />{isHindi ? "गोपनीयता नीति" : "Privacy"}</Link>
+                            <Link prefetch={false} href={`/${lang}/terms`}><FileCheck size={17} />{isHindi ? "नियम व शर्तें" : "Terms"}</Link>
+                            <Link prefetch={false} href="/admin/login"><User size={17} />{isHindi ? "एडमिन लॉग इन" : "Admin login"}</Link>
+                        </nav>
+                        <div className="drawer-socials">
+                            <a href={siteConfig.social.youtube} target="_blank" rel="noopener noreferrer" aria-label="YouTube"><Youtube /></a>
+                            <a href={siteConfig.social.instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram"><Instagram /></a>
+                            <a href={siteConfig.social.facebook} target="_blank" rel="noopener noreferrer" aria-label="Facebook"><Facebook /></a>
                         </div>
                     </div>
-                </div>
+                </dialog>
             )}
         </header>
     );

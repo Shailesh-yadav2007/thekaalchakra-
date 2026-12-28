@@ -1,5 +1,6 @@
+import { NewsImage } from "@/components/article/NewsImage";
 import { formatRelativeTime } from "@/lib/utils";
-import { publishedNews } from "@/lib/news";
+import { cardFields, publishedNews } from "@/lib/news";
 import { prisma } from "@/lib/prisma";
 import Link from "next/link";
 import { Play, ChevronRight } from "lucide-react";
@@ -12,49 +13,18 @@ interface CategorySectionProps {
 export async function CategorySection({ lang }: CategorySectionProps) {
     const isHindi = lang === "hindi";
 
-    // 1. Fetch articles for देश (India)
-    const desh = await prisma.article.findMany({
-        where: {
-            ...publishedNews(lang),
-            category: { slugEn: { in: ["india", "desh", "national"] } },
-        },
-        include: { category: true },
+    const latest = (slugs: string[], take: number) => prisma.article.findMany({
+        where: { ...publishedNews(lang), category: { slugEn: { in: slugs } } },
+        select: cardFields,
         orderBy: { publishedAt: "desc" },
-        take: 3,
+        take,
     });
-
-    // 2. Fetch articles for राज्य (State)
-    const rajya = await prisma.article.findMany({
-        where: {
-            ...publishedNews(lang),
-            category: { slugEn: { in: ["state", "rajya", "local"] } },
-        },
-        include: { category: true },
-        orderBy: { publishedAt: "desc" },
-        take: 3,
-    });
-
-
-
-    // 3. Fetch video article for वीडियो (Videos)
-    const videoArticle = await prisma.article.findFirst({
-        where: {
-            ...publishedNews(lang),
-            category: { slugEn: { in: ["video", "videos", "multimedia"] } },
-        },
-        include: { category: true },
-        orderBy: { publishedAt: "desc" },
-    });
-
-    // 4. Fetch editorial article for संपादकीय (Editorial)
-    const editorialArticle = await prisma.article.findFirst({
-        where: {
-            ...publishedNews(lang),
-            category: { slugEn: { in: ["editorial", "opinion", "vichar"] } },
-        },
-        include: { category: true, author: { select: { name: true } } },
-        orderBy: { publishedAt: "desc" },
-    });
+    const [desh, rajya, [videoArticle], [editorialArticle]] = await Promise.all([
+        latest(["india", "desh", "national"], 3),
+        latest(["state", "rajya", "local"], 3),
+        latest(["video", "videos", "multimedia"], 1),
+        latest(["editorial", "opinion", "vichar"], 1),
+    ]);
 
     return (
         <section className="four-category-section">
@@ -67,7 +37,7 @@ export async function CategorySection({ lang }: CategorySectionProps) {
                                 <span className="accent-bar" />
                                 <h2 className="column-title">{isHindi ? "देश" : "India"}</h2>
                             </div>
-                            {desh[0] && <Link href={`/${lang}/${desh[0].category.slugEn}`} className="column-see-more">
+                            {desh[0] && <Link prefetch={false} href={`/${lang}/${desh[0].category.slugEn}`} className="column-see-more">
                                 <span>{isHindi ? "और देखें" : "See All"}</span>
                                 <ChevronRight size={14} />
                             </Link>}
@@ -83,13 +53,13 @@ export async function CategorySection({ lang }: CategorySectionProps) {
                                 return (
                                     <div key={article.id} className="cat-stacked-card">
                                         {article.featuredImage && (
-                                            <Link href={`/${lang}/${catSlug}/${slug}`} className="cat-card-thumb">
-                                                <img src={article.featuredImage} alt={title} className="cat-thumb-img" />
+                                            <Link prefetch={false} href={`/${lang}/${catSlug}/${slug}`} className="cat-card-thumb">
+                                                <NewsImage sizes="100px" src={article.featuredImage} alt={title} className="cat-thumb-img" />
                                             </Link>
                                         )}
                                         <div className="cat-card-body">
                                             <h3 className="cat-card-title">
-                                                <Link href={`/${lang}/${catSlug}/${slug}`}>{title}</Link>
+                                                <Link prefetch={false} href={`/${lang}/${catSlug}/${slug}`}>{title}</Link>
                                             </h3>
                                             <span className="cat-card-time">{formatRelativeTime(article.publishedAt, lang)}</span>
                                         </div>
@@ -106,7 +76,7 @@ export async function CategorySection({ lang }: CategorySectionProps) {
                                 <span className="accent-bar" />
                                 <h2 className="column-title">{isHindi ? "राज्य" : "State"}</h2>
                             </div>
-                            {rajya[0] && <Link href={`/${lang}/${rajya[0].category.slugEn}`} className="column-see-more">
+                            {rajya[0] && <Link prefetch={false} href={`/${lang}/${rajya[0].category.slugEn}`} className="column-see-more">
                                 <span>{isHindi ? "और देखें" : "See All"}</span>
                                 <ChevronRight size={14} />
                             </Link>}
@@ -122,13 +92,13 @@ export async function CategorySection({ lang }: CategorySectionProps) {
                                 return (
                                     <div key={article.id} className="cat-stacked-card">
                                         {article.featuredImage && (
-                                            <Link href={`/${lang}/${catSlug}/${slug}`} className="cat-card-thumb">
-                                                <img src={article.featuredImage} alt={title} className="cat-thumb-img" />
+                                            <Link prefetch={false} href={`/${lang}/${catSlug}/${slug}`} className="cat-card-thumb">
+                                                <NewsImage sizes="100px" src={article.featuredImage} alt={title} className="cat-thumb-img" />
                                             </Link>
                                         )}
                                         <div className="cat-card-body">
                                             <h3 className="cat-card-title">
-                                                <Link href={`/${lang}/${catSlug}/${slug}`}>{title}</Link>
+                                                <Link prefetch={false} href={`/${lang}/${catSlug}/${slug}`}>{title}</Link>
                                             </h3>
                                             <span className="cat-card-time">{formatRelativeTime(article.publishedAt, lang)}</span>
                                         </div>
@@ -145,12 +115,15 @@ export async function CategorySection({ lang }: CategorySectionProps) {
                                 <span className="accent-bar" />
                                 <h2 className="column-title">{isHindi ? "वीडियो" : "Videos"}</h2>
                             </div>
-                            <Link href={`/${lang}/videos`} className="column-see-more">
+                            <Link prefetch={false} href={`/${lang}/videos`} className="column-see-more">
                                 <span>{isHindi ? "और देखें" : "See All"}</span>
                                 <ChevronRight size={14} />
                             </Link>
                         </div>
 
+                        {!videoArticle && <Link prefetch={false} href={`/${lang}/videos`} className="flex items-center gap-2 py-4">
+                            <Play size={18} />{isHindi ? "चैनल की रिपोर्ट देखें" : "Watch channel reports"}
+                        </Link>}
                         {videoArticle && (() => {
                             const title = (isHindi ? videoArticle.titleHi : videoArticle.titleEn) || "";
                             const slug = (isHindi ? videoArticle.slugHi : videoArticle.slugEn) || "";
@@ -158,9 +131,9 @@ export async function CategorySection({ lang }: CategorySectionProps) {
 
                             return (
                                 <div className="video-single-card">
-                                    <Link href={`/${lang}/${catSlug}/${slug}`} className="video-thumb-container">
+                                    <Link prefetch={false} href={`/${lang}/${catSlug}/${slug}`} className="video-thumb-container">
                                         {videoArticle.featuredImage ? (
-                                            <img src={videoArticle.featuredImage} alt={title} className="video-thumb-img" />
+                                            <NewsImage sizes="(max-width: 767px) 94vw, 320px" src={videoArticle.featuredImage} alt={title} className="video-thumb-img" />
                                         ) : (
                                             <div className="video-thumb-fallback" />
                                         )}
@@ -172,7 +145,7 @@ export async function CategorySection({ lang }: CategorySectionProps) {
                                     </Link>
 
                                     <h3 className="video-card-title">
-                                        <Link href={`/${lang}/${catSlug}/${slug}`}>{title}</Link>
+                                        <Link prefetch={false} href={`/${lang}/${catSlug}/${slug}`}>{title}</Link>
                                     </h3>
                                     <span className="cat-card-time">{formatRelativeTime(videoArticle.publishedAt, lang)}</span>
                                 </div>
@@ -187,12 +160,13 @@ export async function CategorySection({ lang }: CategorySectionProps) {
                                 <span className="accent-bar" />
                                 <h2 className="column-title">{isHindi ? "संपादकीय" : "Editorial"}</h2>
                             </div>
-                            {editorialArticle && <Link href={`/${lang}/${editorialArticle.category.slugEn}`} className="column-see-more">
+                            {editorialArticle && <Link prefetch={false} href={`/${lang}/${editorialArticle.category.slugEn}`} className="column-see-more">
                                 <span>{isHindi ? "और देखें" : "See All"}</span>
                                 <ChevronRight size={14} />
                             </Link>}
                         </div>
 
+                        {!editorialArticle && <p className="text-sm py-3">{isHindi ? "अभी कोई लेख नहीं है।" : "No editorials yet."}</p>}
                         {editorialArticle && (() => {
                             const title = (isHindi ? editorialArticle.titleHi : editorialArticle.titleEn) || "";
                             const slug = (isHindi ? editorialArticle.slugHi : editorialArticle.slugEn) || "";
@@ -201,13 +175,13 @@ export async function CategorySection({ lang }: CategorySectionProps) {
                             return (
                                 <div className="editorial-single-card">
                                     {editorialArticle.featuredImage && (
-                                        <Link href={`/${lang}/${catSlug}/${slug}`} className="editorial-thumb-container">
-                                            <img src={editorialArticle.featuredImage} alt={title} className="editorial-thumb-img" />
+                                        <Link prefetch={false} href={`/${lang}/${catSlug}/${slug}`} className="editorial-thumb-container">
+                                            <NewsImage sizes="(max-width: 767px) 94vw, 320px" src={editorialArticle.featuredImage} alt={title} className="editorial-thumb-img" />
                                         </Link>
                                     )}
 
                                     <h3 className="editorial-card-title">
-                                        <Link href={`/${lang}/${catSlug}/${slug}`}>{title}</Link>
+                                        <Link prefetch={false} href={`/${lang}/${catSlug}/${slug}`}>{title}</Link>
                                     </h3>
 
                                     {/* Byline Row matching reference design */}

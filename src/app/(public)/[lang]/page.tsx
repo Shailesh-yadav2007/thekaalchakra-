@@ -1,3 +1,6 @@
+import { NewsUnavailable } from "@/components/article/NewsUnavailable";
+import { offlineReport } from "@/lib/channel";
+import { VideoGrid } from "@/components/video/VideoGrid";
 import { Metadata } from "next";
 import { siteConfig } from "@/config/site";
 import { BreakingTicker } from "@/components/home/BreakingTicker";
@@ -38,13 +41,13 @@ export default async function HomePage({ params }: HomePageProps) {
     if (!featured) {
         const hindi = lang === "hindi";
         return (
-            <section className="container py-12 text-center" role="status">
-                <h1 className="text-2xl font-bold">{hindi ? "अभी खबरें लोड नहीं हो सकीं" : "News is temporarily unavailable"}</h1>
-                <div className="mt-6 flex flex-wrap justify-center gap-6 underline">
-                    <a href={`/${lang}`}>{hindi ? "फिर कोशिश करें" : "Try again"}</a>
-                    <a href={`/${lang}/videos`}>{hindi ? "वीडियो देखें" : "Watch videos"}</a>
-                </div>
-            </section>
+            <div className="container offline-news">
+                <NewsUnavailable lang={lang} />
+                <section aria-label={hindi ? "वीडियो रिपोर्ट" : "Video report"}>
+                    <h2 className="section-title">{hindi ? "वीडियो रिपोर्ट" : "Video report"}</h2>
+                    <VideoGrid compact lang={lang as SupportedLanguage} videos={[offlineReport]} shorts={false} />
+                </section>
+            </div>
         );
     }
     return (
@@ -60,7 +63,7 @@ export default async function HomePage({ params }: HomePageProps) {
                 <div className="content-grid">
                     {/* Main Column */}
                     <div className="main-column">
-                        <LatestNews lang={lang as SupportedLanguage} />
+                        <LatestNews articles={featured.slice(1)} lang={lang as SupportedLanguage} />
 
                         {/* Category Sections */}
                         <CategorySection lang={lang as SupportedLanguage} />

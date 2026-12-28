@@ -2,7 +2,7 @@ import type { VideoItem } from "@/components/video/VideoGrid";
 
 const channelId = "UCVsBRS2BHgqfW80DCD5-gNw";
 // Confirmed channel upload. Avoid fabricated dates or views during feed outages.
-const offlineReport: VideoItem = {
+export const offlineReport: VideoItem = {
     id: "FYF_WVuZ1bE",
     youtubeUrl: "https://www.youtube.com/watch?v=FYF_WVuZ1bE",
     titleHi: "शिक्षक भर्ती आंदोलन के धरने में 3 साल की बच्ची ने मनाया जन्मदिन",

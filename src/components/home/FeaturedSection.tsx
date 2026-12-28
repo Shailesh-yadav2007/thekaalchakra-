@@ -1,4 +1,4 @@
-import { publishedNews } from "@/lib/news";
+import { cardFields, publishedNews } from "@/lib/news";
 import { prisma } from "@/lib/prisma";
 import { LeftHeadlines } from "@/components/home/LeftHeadlines";
 import { FeaturedCarousel } from "@/components/home/FeaturedCarousel";
@@ -13,12 +13,9 @@ export function getFeatured(lang: SupportedLanguage) {
     // Live data query: Fetch featured articles for center carousel
     return prisma.article.findMany({
         where: publishedNews(lang),
-        include: {
-            author: { select: { name: true } },
-            category: true,
-        },
+        select: cardFields,
         orderBy: { publishedAt: "desc" },
-        take: 5,
+        take: 9,
     });
 
 }
@@ -32,12 +29,12 @@ export function FeaturedSection({ lang, featuredArticles }: FeaturedSectionProps
                 <div className="hero-three-column-grid">
                     {/* Left Column: Top Headlines */}
                     <aside className="hero-left-col">
-                        <LeftHeadlines lang={lang} />
+                        <LeftHeadlines lang={lang} articles={featuredArticles.slice(1, 4)} />
                     </aside>
 
                     {/* Center Column: Featured Carousel */}
                     <div className="hero-center-col">
-                        <FeaturedCarousel articles={featuredArticles} lang={lang} />
+                        <FeaturedCarousel articles={featuredArticles.slice(0, 5)} lang={lang} />
                     </div>
 
                     {/* Right Column: Trending News */}

@@ -16,7 +16,7 @@ export function LanguageToggle({ lang, alternatePath }: LanguageToggleProps) {
     const switchPath = alternatePath || pathname.replace(`/${lang}`, `/${switchLang}`);
 
     return (
-        <Link
+        <Link prefetch={false}
             href={switchPath}
             className="language-toggle"
             title={lang === "hindi" ? "Switch to English" : "हिंदी में पढ़ें"}
@@ -31,4 +31,3 @@ export function LanguageToggle({ lang, alternatePath }: LanguageToggleProps) {
         </Link>
     );
 }
-

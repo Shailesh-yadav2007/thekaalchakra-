@@ -49,7 +49,7 @@ export async function BreakingTicker({ lang }: BreakingTickerProps) {
                             return (
                                 <BreakingWindow key={`${article.id}-${idx}`} date={article.publishedAt}>
                                 <div className="ticker-item">
-                                    <Link href={`/${lang}/${catSlug}/${slug}`}>
+                                    <Link prefetch={false} href={`/${lang}/${catSlug}/${slug}`}>
                                         {title}
                                     </Link>
                                     <span className="ticker-bullet">•</span>
@@ -61,7 +61,7 @@ export async function BreakingTicker({ lang }: BreakingTickerProps) {
                 </div>
 
                 {/* Right-aligned See More Link */}
-                <Link href="#latest-news" className="breaking-see-more">
+                <Link prefetch={false} href="#latest-news" className="breaking-see-more">
                     <span>{isHindi ? "और देखें" : "See More"}</span>
                     <ChevronRight size={16} />
                 </Link>

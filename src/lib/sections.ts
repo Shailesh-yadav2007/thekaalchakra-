@@ -1,7 +1,7 @@
 import { cache } from "react";
 import { sectionForSlug } from "@/config/categories";
 import { prisma } from "@/lib/prisma";
-import { publishedNews } from "@/lib/news";
+import { cardFields, publishedNews } from "@/lib/news";
 import type { SupportedLanguage } from "@/lib/utils";
 
 export const pageSize = 12;
@@ -39,12 +39,7 @@ export async function categoryStories(id: string, lang: SupportedLanguage, page:
         const [articles, total] = await Promise.all([
             prisma.article.findMany({
                 where,
-                select: {
-                    id: true, titleHi: true, titleEn: true, slugHi: true, slugEn: true,
-                    excerptHi: true, excerptEn: true, featuredImage: true, publishedAt: true,
-                    author: { select: { id: true, name: true, avatarUrl: true } },
-                    category: { select: { nameHi: true, nameEn: true, slugHi: true, slugEn: true } },
-                },
+                select: cardFields,
                 orderBy: [{ publishedAt: "desc" }, { id: "desc" }],
                 skip: (page - 1) * pageSize, take: pageSize,
             }),

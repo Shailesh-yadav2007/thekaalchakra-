@@ -1,4 +1,5 @@
-import { publishedNews } from "@/lib/news";
+import { NewsImage } from "@/components/article/NewsImage";
+import { cardFields, publishedNews } from "@/lib/news";
 import { prisma } from "@/lib/prisma";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
@@ -15,10 +16,7 @@ export async function TrendingNews({ lang }: TrendingNewsProps) {
     // Live data query: Fetch top 5 trending articles ordered by comments count or recency
     const trendingArticles = await prisma.article.findMany({
         where: publishedNews(lang),
-        include: {
-            category: true,
-            _count: { select: { comments: true } },
-        },
+        select: cardFields,
         orderBy: [
             { comments: { _count: "desc" } },
             { publishedAt: "desc" },
@@ -36,7 +34,7 @@ export async function TrendingNews({ lang }: TrendingNewsProps) {
                     <span className="accent-bar" />
                     <h2 className="column-title">{isHindi ? "ट्रेंडिंग ख़बरें" : "Trending News"}</h2>
                 </div>
-                <Link href={`/${lang}`} className="column-see-more">
+                <Link prefetch={false} href={`/${lang}/search`} className="column-see-more">
                     <span>{isHindi ? "और देखें" : "See All"}</span>
                     <ChevronRight size={14} />
                 </Link>
@@ -56,15 +54,15 @@ export async function TrendingNews({ lang }: TrendingNewsProps) {
                                 <span className="trending-number">{idx + 1}</span>
                                 <div className="trending-text-block">
                                     <h3 className="trending-headline">
-                                        <Link href={`/${lang}/${catSlug}/${slug}`}>{title}</Link>
+                                        <Link prefetch={false} href={`/${lang}/${catSlug}/${slug}`}>{title}</Link>
                                     </h3>
                                     {formattedTime && <span className="trending-timestamp">{formattedTime}</span>}
                                 </div>
                             </div>
 
                             {article.featuredImage && (
-                                <Link href={`/${lang}/${catSlug}/${slug}`} className="trending-thumb-link">
-                                    <img
+                                <Link prefetch={false} href={`/${lang}/${catSlug}/${slug}`} className="trending-thumb-link">
+                                    <NewsImage sizes="100px"
                                         src={article.featuredImage}
                                         alt={title}
                                         className="trending-thumb-img"

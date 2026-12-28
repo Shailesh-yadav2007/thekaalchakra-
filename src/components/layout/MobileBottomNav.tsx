@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { Home, Video, Zap, FileText, User } from "lucide-react";
+import { Home, Video, Zap, Newspaper, User } from "lucide-react";
 import type { SupportedLanguage } from "@/lib/utils";
 
 interface MobileBottomNavProps {
@@ -36,12 +36,12 @@ export function MobileBottomNav({ lang }: MobileBottomNavProps) {
         {
             label: isHindi ? "ई-अखबार" : "E-Paper",
             href: `/${lang}/e-paper`,
-            icon: FileText,
+            icon: Newspaper,
             exact: false,
         },
         {
             label: isHindi ? "प्रोफ़ाइल" : "Profile",
-            href: "/admin/login",
+            href: `/${lang}/profile`,
             icon: User,
             exact: false,
         },
@@ -49,7 +49,7 @@ export function MobileBottomNav({ lang }: MobileBottomNavProps) {
 
     return (
         <nav
-            className="fixed bottom-0 left-0 right-0 z-50 bg-[var(--color-bg)] border-t border-[var(--color-border)] shadow-lg md:hidden flex items-center justify-around pt-1.5 pb-[calc(0.375rem+env(safe-area-inset-bottom))] px-2 backdrop-blur-md bg-opacity-95"
+            className="mobile-tabs fixed bottom-0 left-0 right-0 z-50 bg-[var(--color-bg)] border-t border-[var(--color-border)]  md:hidden flex items-center justify-around pt-1.5 pb-[calc(0.375rem+env(safe-area-inset-bottom))] px-2 "
             aria-label="Mobile Navigation"
         >
             {navItems.map((item) => {
@@ -59,13 +59,13 @@ export function MobileBottomNav({ lang }: MobileBottomNavProps) {
                     : pathname === item.href.split("?")[0] && (item.icon === Zap ? shorts : item.icon !== Video || !shorts);
 
                 return (
-                    <Link
+                    <Link prefetch={false}
                         key={item.label}
                         aria-current={isActive ? "page" : undefined}
                         href={item.href}
                         className={`flex flex-col items-center justify-center flex-1 min-h-11 py-1 px-1 transition-colors ${
                             isActive
-                                ? "text-[var(--color-primary)] font-bold"
+                                ? "tab-selected font-bold"
                                 : "text-[var(--color-text-muted)] hover:text-[var(--color-text)] font-medium"
                         }`}
                     >

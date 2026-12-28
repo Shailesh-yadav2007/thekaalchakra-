@@ -9,12 +9,6 @@ interface FooterProps {
     lang: SupportedLanguage;
 }
 
-const XIcon = ({ size = 16 }: { size?: number }) => (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor">
-        <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-    </svg>
-);
-
 export function Footer({ lang }: FooterProps) {
     const isHindi = lang === "hindi";
     const currentYear = new Date().getFullYear();
@@ -60,16 +54,6 @@ export function Footer({ lang }: FooterProps) {
                             >
                                 <Facebook size={18} />
                             </a>
-                            <a
-                                href={siteConfig.social.twitter}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center text-white hover:bg-gray-700 transition-colors"
-                                aria-label="X"
-                                title="X"
-                            >
-                                <XIcon size={16} />
-                            </a>
                         </div>
                     </div>
 
@@ -81,7 +65,7 @@ export function Footer({ lang }: FooterProps) {
                         <ul className="footer-links">
                             {mainNavItems.slice(0, 6).map((item) => (
                                 <li key={item.href}>
-                                    <Link href={`/${lang}${item.href}`} className="footer-link">
+                                    <Link prefetch={false} href={`/${lang}${item.href}`} className="footer-link">
                                         {isHindi ? item.labelHi : item.label}
                                     </Link>
                                 </li>
@@ -96,17 +80,17 @@ export function Footer({ lang }: FooterProps) {
                         </h3>
                         <ul className="footer-links">
                             <li>
-                                <Link href={`/${lang}/videos`} className="footer-link">
+                                <Link prefetch={false} href={`/${lang}/videos`} className="footer-link">
                                     {isHindi ? "वीडियो" : "Videos"}
                                 </Link>
                             </li>
                             <li>
-                                <Link href={`/${lang}/e-paper`} className="footer-link">
+                                <Link prefetch={false} href={`/${lang}/e-paper`} className="footer-link">
                                     {isHindi ? "ई-अखबार" : "E-Newspaper"}
                                 </Link>
                             </li>
                             <li>
-                                <Link href={`/${lang}/editorial`} className="footer-link">
+                                <Link prefetch={false} href={`/${lang}/editorial`} className="footer-link">
                                     {isHindi ? "सम्पादकीय" : "Editorial"}
                                 </Link>
                             </li>
@@ -120,22 +104,22 @@ export function Footer({ lang }: FooterProps) {
                         </h3>
                         <ul className="footer-links">
                             <li>
-                                <Link href={`/${lang}/about`} className="footer-link">
+                                <Link prefetch={false} href={`/${lang}/about`} className="footer-link">
                                     {isHindi ? "हमारे बारे में" : "About Us"}
                                 </Link>
                             </li>
                             <li>
-                                <Link href={`/${lang}/contact`} className="footer-link">
+                                <Link prefetch={false} href={`/${lang}/contact`} className="footer-link">
                                     {isHindi ? "संपर्क करें" : "Contact Us"}
                                 </Link>
                             </li>
                             <li>
-                                <Link href={`/${lang}/privacy-policy`} className="footer-link">
+                                <Link prefetch={false} href={`/${lang}/privacy-policy`} className="footer-link">
                                     {isHindi ? "गोपनीयता नीति" : "Privacy Policy"}
                                 </Link>
                             </li>
                             <li>
-                                <Link href={`/${lang}/terms`} className="footer-link">
+                                <Link prefetch={false} href={`/${lang}/terms`} className="footer-link">
                                     {isHindi ? "नियम व शर्तें" : "Terms & Conditions"}
                                 </Link>
                             </li>

@@ -7,11 +7,13 @@ import { ThemeProvider } from "@/components/layout/ThemeProvider";
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
+  preload: false,
 });
 
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
+  preload: false,
 });
 
 export const metadata: Metadata = {
@@ -35,8 +37,7 @@ export const metadata: Metadata = {
     follow: true,
   },
   icons: {
-    icon: "/kaalchakra_favicon.png",
-    shortcut: "/kaalchakra_favicon.png",
+    icon: { url: "/kaalchakra.svg", type: "image/svg+xml" },
     apple: "/kaalchakra_favicon.png",
   },
   manifest: "/manifest.json",

@@ -1,4 +1,4 @@
-import { publishedNews } from "@/lib/news";
+import { cardFields, publishedNews } from "@/lib/news";
 import { prisma } from "@/lib/prisma";
 import { ArticleCard } from "./ArticleCard";
 import type { SupportedLanguage } from "@/lib/utils";
@@ -22,10 +22,7 @@ export async function RelatedStories({
             ...publishedNews(lang),
             id: { not: articleId },
         },
-        include: {
-            author: { select: { id: true, name: true, avatarUrl: true } },
-            category: true,
-        },
+        select: cardFields,
         orderBy: { publishedAt: "desc" },
         take: 4,
     }).catch(() => []);

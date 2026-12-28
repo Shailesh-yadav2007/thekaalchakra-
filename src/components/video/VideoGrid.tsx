@@ -1,10 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
-import { Youtube, Play, X, ExternalLink, Eye, Clock } from "lucide-react";
+import { Youtube, Play, X, Eye, Clock } from "lucide-react";
 import { formatRelativeTime, extractYouTubeId, type SupportedLanguage } from "@/lib/utils";
-import { siteConfig } from "@/config/site";
+
 
 export interface VideoItem {
     id: string;
@@ -22,12 +22,20 @@ interface VideoGridProps {
     shorts: boolean;
     videos: VideoItem[];
     lang: SupportedLanguage;
+    compact?: boolean;
 }
 
-export function VideoGrid({ videos, lang, shorts }: VideoGridProps) {
+export function VideoGrid({ videos, lang, shorts, compact }: VideoGridProps) {
     const isHindi = lang === "hindi";
     const selectedTab = shorts ? "shorts" : "all";
     const [activeVideo, setActiveVideo] = useState<VideoItem | null>(null);
+
+    useEffect(() => {
+        if (!activeVideo) return;
+        const close = (e: KeyboardEvent) => { if (e.key === "Escape") setActiveVideo(null); };
+        document.addEventListener("keydown", close);
+        return () => document.removeEventListener("keydown", close);
+    }, [activeVideo]);
 
     const tabs = [
         { id: "all", label: isHindi ? "सभी" : "All" },
@@ -42,38 +50,10 @@ export function VideoGrid({ videos, lang, shorts }: VideoGridProps) {
 
     return (
         <div className="space-y-6">
-            {/* YouTube Channel Banner Card (Matching Design Mockup) */}
-            <div className="bg-gradient-to-r from-red-700 via-red-600 to-rose-700 rounded-2xl p-5 md:p-6 text-white shadow-md flex flex-col sm:flex-row items-center justify-between gap-4">
-                <div className="flex items-center gap-4 text-center sm:text-left">
-                    <div className="w-12 h-12 md:w-14 md:h-14 rounded-full bg-white/20 backdrop-blur-xs flex items-center justify-center shrink-0">
-                        <Youtube size={28} className="text-white" />
-                    </div>
-                    <div>
-                        <h2 className="text-xl md:text-2xl font-bold tracking-tight">
-                            {isHindi ? "हमारे YouTube चैनल की ताज़ा वीडियोज" : "Latest Videos from Our YouTube Channel"}
-                        </h2>
-                        <p className="text-xs md:text-sm text-red-100 mt-0.5">
-                            {isHindi ? "सच्ची खबरें, ज़मीनी रिपोर्ट और निष्पक्ष चर्चाएँ" : "True news, ground reports & unbiased discussions"}
-                        </p>
-                    </div>
-                </div>
-
-                <a
-                    href={siteConfig.social.youtube}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 bg-white text-red-700 hover:bg-red-50 font-bold text-sm px-5 py-2.5 rounded-full shadow-sm transition-transform active:scale-95 shrink-0"
-                >
-                    <Youtube size={18} />
-                    <span>{isHindi ? "चैनल देखें" : "Visit Channel"}</span>
-                    <ExternalLink size={14} />
-                </a>
-            </div>
-
             {/* Filter Tabs */}
-            <div className="flex items-center gap-2 overflow-x-auto pb-2 no-scrollbar scroll-smooth">
+            {!compact && <div className="video-filters flex items-center gap-2 overflow-x-auto pb-2 no-scrollbar scroll-smooth">
                 {tabs.map((tab) => (
-                    <Link
+                    <Link prefetch={false}
                         key={tab.id}
                         href={`/${lang}/videos${tab.id === "shorts" ? "?tab=shorts" : ""}`}
                         aria-current={selectedTab === tab.id ? "page" : undefined}
@@ -86,7 +66,7 @@ export function VideoGrid({ videos, lang, shorts }: VideoGridProps) {
                         {tab.label}
                     </Link>
                 ))}
-            </div>
+            </div>}
 
             {/* Video Cards Grid */}
             {filteredVideos.length === 0 ? (
@@ -113,13 +93,17 @@ export function VideoGrid({ videos, lang, shorts }: VideoGridProps) {
                                 }}
                                 key={video.id}
                                 onClick={() => setActiveVideo(video)}
-                                className="group bg-[var(--color-bg)] rounded-xl border border-[var(--color-border)] overflow-hidden shadow-sm hover:shadow-md transition-all cursor-pointer flex flex-col"
+                                className="video-card group bg-[var(--color-bg)] rounded-xl border border-[var(--color-border)] overflow-hidden shadow-sm hover:shadow-md transition-all cursor-pointer flex flex-col"
                             >
                                 {/* Video Thumbnail & Duration Pill */}
-                                <div className="relative aspect-video bg-black overflow-hidden">
+                                <div className="video-preview relative aspect-video overflow-hidden">
                                     <img
                                         src={thumbUrl}
-                                        alt={title}
+                                        alt=""
+                                        ref={node => {
+                                            if (node?.complete && !node.naturalWidth) node.hidden = true;
+                                        }}
+                                        onError={e => { e.currentTarget.hidden = true; }}
                                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 opacity-90 group-hover:opacity-100"
                                         loading="lazy"
                                     />
@@ -167,7 +151,7 @@ export function VideoGrid({ videos, lang, shorts }: VideoGridProps) {
             {/* Modal Embedded Player Overlay */}
             {activeVideo && (
                 <div
-                    className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm"
+                    role="dialog" aria-label={isHindi ? activeVideo.titleHi : activeVideo.titleEn} aria-modal="true" className="fixed inset-0 z-[90] flex items-center justify-center p-4 bg-black/80"
                     onClick={() => setActiveVideo(null)}
                 >
                     <div
@@ -181,7 +165,7 @@ export function VideoGrid({ videos, lang, shorts }: VideoGridProps) {
                             </h4>
                             <button
                                 onClick={() => setActiveVideo(null)}
-                                className="p-1 text-gray-400 hover:text-white rounded-full"
+                                autoFocus aria-label="Close player" className="p-3 text-gray-400 hover:text-white rounded-full"
                             >
                                 <X size={20} />
                             </button>

@@ -379,7 +379,7 @@ export function ArticleForm({ article, categories, tags, userRole }: ArticleForm
                     </div>
 
                     {/* YouTube Video Embed Option */}
-                    <div className="form-card">
+                    <div className="form-card video-field">
                         <h3 className="form-card-title flex items-center gap-2">
                             <Youtube size={18} className="text-red-600" />
                             <span>YouTube Video (Optional)</span>
@@ -417,7 +417,7 @@ export function ArticleForm({ article, categories, tags, userRole }: ArticleForm
                                         allowFullScreen
                                     />
                                 </div>
-                                <div className="p-2 text-xs bg-gray-50 dark:bg-zinc-800 flex items-center justify-between text-gray-600 dark:text-gray-300">
+                                <div className="p-2 text-xs bg-gray-50 dark:bg-zinc-800 flex flex-wrap gap-2 items-center justify-between text-gray-600 dark:text-gray-300">
                                     <span>Video ID: {youtubeId}</span>
                                     <button
                                         type="button"

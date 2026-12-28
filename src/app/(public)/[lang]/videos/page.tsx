@@ -1,5 +1,6 @@
 import { channelFeed } from "@/lib/channel";
 import { videoSources } from "@/lib/youtube";
+import { Youtube } from "lucide-react";
 import { Metadata } from "next";
 import { prisma } from "@/lib/prisma";
 import { siteConfig } from "@/config/site";
@@ -59,17 +60,20 @@ export default async function VideosPage({ params, searchParams }: PageProps) {
     }
 
     return (
-        <div className="container py-8 max-w-7xl mx-auto px-4">
+        <div className="video-page container py-8 max-w-7xl mx-auto px-4">
             {/* Header Title */}
-            <div className="mb-6 border-b border-[var(--color-border)] pb-4">
+            <div className="video-heading mb-6 border-b border-[var(--color-border)] pb-4">
                 <h1 className="text-2xl md:text-3xl font-bold font-serif text-[var(--color-text)] flex items-center gap-3">
-                    <span className="w-3 h-8 bg-red-600 rounded-full inline-block" />
+                    <Youtube size={30} color="#e41920" />
                     {isHindi ? "वीडियो" : "Videos"}
                 </h1>
+                <a href={siteConfig.social.youtube} className="channel-link" target="_blank" rel="noopener noreferrer">
+                    {isHindi ? "चैनल देखें" : "Visit channel"}
+                </a>
                 <p className="text-sm text-[var(--color-text-secondary)] mt-1">
                     {isHindi
-                        ? "द कालचक्र की विशेष वीडियो रिपोर्टिंग, इंटरव्यू और चर्चाएँ"
-                        : "Special video reporting, interviews, and discussions by The Kaalchakra"}
+                        ? "हमारे YouTube चैनल के ताज़ा वीडियो"
+                        : "Latest videos from The Kaalchakra"}
                 </p>
             </div>
 

@@ -1,5 +1,4 @@
-import { publishedNews } from "@/lib/news";
-import { prisma } from "@/lib/prisma";
+import type { NewsCard } from "@/lib/news";
 import Link from "next/link";
 import { Clock, ChevronRight } from "lucide-react";
 import { formatRelativeTime } from "@/lib/utils";
@@ -7,18 +6,11 @@ import type { SupportedLanguage } from "@/lib/utils";
 
 interface LeftHeadlinesProps {
     lang: SupportedLanguage;
+    articles: NewsCard[];
 }
 
-export async function LeftHeadlines({ lang }: LeftHeadlinesProps) {
+export function LeftHeadlines({ lang, articles }: LeftHeadlinesProps) {
     const isHindi = lang === "hindi";
-
-    // Live data query: Fetch top 3 latest published articles for Left Column
-    const articles = await prisma.article.findMany({
-        where: publishedNews(lang),
-        include: { category: true },
-        orderBy: { publishedAt: "desc" },
-        take: 3,
-    });
 
     if (articles.length === 0) return null;
 
@@ -30,7 +22,7 @@ export async function LeftHeadlines({ lang }: LeftHeadlinesProps) {
                     <span className="accent-bar" />
                     <h2 className="column-title">{isHindi ? "मुख्य ख़बरें" : "Top Headlines"}</h2>
                 </div>
-                <Link href="#latest-news" className="column-see-more">
+                <Link prefetch={false} href="#latest-news" className="column-see-more">
                     <span>{isHindi ? "और देखें" : "See All"}</span>
                     <ChevronRight size={14} />
                 </Link>
@@ -53,13 +45,13 @@ export async function LeftHeadlines({ lang }: LeftHeadlinesProps) {
                             </div>
 
                             <h3 className="card-headline">
-                                <Link href={`/${lang}/${catSlug}/${slug}`}>{title}</Link>
+                                <Link prefetch={false} href={`/${lang}/${catSlug}/${slug}`}>{title}</Link>
                             </h3>
 
                             {excerpt && <p className="card-excerpt">{excerpt}</p>}
 
                             <div className="card-footer">
-                                <Link href={`/${lang}/${catSlug}/${slug}`} className="card-read-more">
+                                <Link prefetch={false} href={`/${lang}/${catSlug}/${slug}`} className="card-read-more">
                                     <span>{isHindi ? "और पढ़ें" : "Read More"}</span>
                                     <ChevronRight size={14} />
                                 </Link>

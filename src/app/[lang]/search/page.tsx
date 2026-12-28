@@ -1,7 +1,11 @@
+import { cardFields, publishedNews } from '@/lib/news';
+import { NewsUnavailable } from '@/components/article/NewsUnavailable';
 import { Metadata } from 'next';
 import { prisma } from '@/lib/prisma';
 import { ArticleCard } from '@/components/article/ArticleCard';
 import { notFound } from 'next/navigation';
+import Link from 'next/link';
+import { parsePage, pageSize } from '@/lib/sections';
 
 export async function generateMetadata({ searchParams }: { searchParams: Promise<{ q?: string }> }): Promise<Metadata> {
     const { q } = await searchParams;
@@ -14,18 +18,24 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
 export default async function SearchPage(
     { params, searchParams }: {
         params: Promise<{ lang: string }>,
-        searchParams: Promise<{ q?: string }>
+        searchParams: Promise<{ q?: string; page?: string }>
     }
 ) {
     const { lang } = await params;
-    const { q } = await searchParams;
+    const { q, page: pageParam } = await searchParams;
+    const page = parsePage(pageParam);
 
     if (lang !== 'english' && lang !== 'hindi') {
         notFound();
     }
 
     const isHindi = lang === 'hindi';
-    const searchQuery = q || '';
+    const searchQuery = typeof q === "string" ? q.trim() : "";
+    const pageHref = (n: number) => {
+        const query = new URLSearchParams({ page: String(n) });
+        if (searchQuery) query.set('q', searchQuery);
+        return `/${lang}/search?${query}`;
+    };
 
     // Search across both English and Hindi title, excerpt, and body fields
     const searchConditions = [
@@ -37,86 +47,57 @@ export default async function SearchPage(
         { bodyHi: { contains: searchQuery, mode: 'insensitive' as const } },
     ];
 
-    // Fetch matching articles
-    const articles = await prisma.article.findMany({
-        where: {
-            status: 'PUBLISHED',
-            OR: searchConditions,
-            publishedAt: {
-                lte: new Date(),
-            }
-        },
-        include: {
-            category: {
-                select: {
-                    nameEn: true,
-                    nameHi: true,
-                    slugEn: true,
-                    slugHi: true,
-                }
-            },
-            author: {
-                select: {
-                    id: true,
-                    name: true,
-                    avatarUrl: true,
-                }
-            }
-        },
-        orderBy: {
-            publishedAt: 'desc',
-        },
-        // Limit results realistically
-        take: 30,
-    });
-
-    const serializedArticles = articles.map(article => ({
-        id: article.id,
-        titleEn: article.titleEn,
-        titleHi: article.titleHi,
-        slugEn: article.slugEn,
-        slugHi: article.slugHi,
-        excerptEn: article.excerptEn,
-        excerptHi: article.excerptHi,
-        featuredImage: article.featuredImage,
-        publishedAt: article.publishedAt,
-        author: {
-            id: article.author.id,
-            name: article.author.name,
-            avatarUrl: article.author.avatarUrl
-        },
-        category: article.category,
-    }));
+    // Keep a bilingual search but open only versions with a valid title and slug.
+    // Fetch one extra row to avoid a second full-text scan just to count results.
+    const rows = await prisma.article.findMany({
+        where: searchQuery ? {
+            AND: [
+                { OR: [publishedNews('hindi'), publishedNews('english')] },
+                { OR: searchConditions },
+            ],
+        } : publishedNews(lang),
+        select: cardFields,
+        orderBy: [{ publishedAt: 'desc' }, { id: 'desc' }],
+        skip: (page - 1) * pageSize, take: pageSize + 1,
+    }).catch(() => null);
+    if (!rows) return <NewsUnavailable lang={lang} />;
+    if (page > 1 && rows.length === 0) notFound();
+    const articles = rows.slice(0, pageSize);
+    const hasNext = rows.length > pageSize;
 
     return (
-        <div className="container mx-auto px-4 py-8">
+        <div className="container search-results mx-auto px-4 py-8">
             <div className="mb-8">
                 <h1 className="text-3xl font-bold font-serif text-[var(--color-primary)] mb-2">
-                    {isHindi ? 'खोज परिणाम' : 'Search Results'}
+                    {searchQuery ? (isHindi ? 'खोज परिणाम' : 'Search Results') : (isHindi ? 'ताज़ा खबरें' : 'Latest stories')}
                 </h1>
-                <p className="text-[var(--color-text-secondary)]">
-                    {isHindi ? (
-                        <>
-                            <strong>"{searchQuery}"</strong> के लिए {articles.length} परिणाम मिले
-                        </>
-                    ) : (
-                        <>
-                            Found {articles.length} result{articles.length !== 1 ? 's' : ''} for <strong>"{searchQuery}"</strong>
-                        </>
-                    )}
-                </p>
+                {searchQuery && <p className="text-[var(--color-text-secondary)]">
+                    {isHindi ? 'खोज' : 'Search'} · <strong>{searchQuery}</strong>
+                </p>}
             </div>
 
             {articles.length > 0 ? (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    {serializedArticles.map((article) => (
-                        <ArticleCard
-                            key={article.id}
-                            article={article as any}
-                            lang={lang as any}
-                        />
-                    ))}
-                </div>
+                <>
+                    <div className="article-grid">
+                        {articles.map((article) => {
+                            const hasHindi = article.titleHi && article.slugHi;
+                            const hasEnglish = article.titleEn && article.slugEn;
+                            const version = isHindi ? (hasHindi ? 'hindi' : 'english') : (hasEnglish ? 'english' : 'hindi');
+                            return <ArticleCard key={article.id} article={article} lang={version} />;
+                        })}
+                    </div>
+                    {(page > 1 || hasNext) && (
+                        <nav className="pagination" aria-label={isHindi ? "खबरों के पृष्ठ" : "Pages"}>
+                            {page > 1 && <Link prefetch={false} className="pagination-btn" href={pageHref(page - 1)}>
+                                {isHindi ? '← पिछला' : '← Previous'}
+                            </Link>}
+                            <span aria-current="page">{isHindi ? 'पृष्ठ' : 'Page'} {page}</span>
+                            {hasNext && <Link prefetch={false} className="pagination-btn" href={pageHref(page + 1)}>
+                                {isHindi ? 'अगला →' : 'Next →'}
+                            </Link>}
+                        </nav>
+                    )}
+                </>
             ) : (
                 <div className="flex flex-col items-center justify-center py-16 bg-[var(--color-bg-secondary)] rounded-xl border border-[var(--color-border-light)] text-center px-4">
                     <div className="w-16 h-16 mb-4 text-[var(--color-text-muted)]">

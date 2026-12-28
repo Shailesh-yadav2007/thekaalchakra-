@@ -1,26 +1,26 @@
 import sanitize from "sanitize-html";
 import { extractYouTubeId } from "./youtube";
 
-export function cleanArticle(html: string) {
+export function cleanArticle(html: string, hindi = false) {
     return sanitize(html, {
-        allowedTags: [...sanitize.defaults.allowedTags, "img", "iframe", "s", "u", "mark"],
+        allowedTags: [...sanitize.defaults.allowedTags, "img", "s", "u", "mark"],
         allowedAttributes: {
-            a: ["href", "title", "rel", "target"],
+            a: ["href", "title", "rel", "target", "data-video"],
             img: ["src", "title", "alt", "width", "height", "loading"],
-            iframe: ["src", "title", "loading", "allowfullscreen", "allow"],
         },
         allowedSchemes: ["https", "http", "mailto", "tel"],
         allowProtocolRelative: false,
-        allowedIframeHostnames: ["www.youtube-nocookie.com"],
         transformTags: {
+            img: (_, attrs) => ({ tagName: "img", attribs: { ...attrs, loading: "lazy" } }),
             iframe: (_, attrs) => {
                 const id = extractYouTubeId(attrs.src || "");
                 if (!id) return { tagName: "span", attribs: {} as Record<string, string> };
-                return { tagName: "iframe", attribs: {
-                    src: "https://www.youtube-nocookie.com/embed/" + id,
-                    title: "YouTube video", loading: "lazy", allowfullscreen: "true",
-                    allow: "encrypted-media; picture-in-picture; fullscreen",
-                }};
+                // A valid, accessible watch link also works before JavaScript loads.
+                return {
+                    tagName: "a",
+                    attribs: { href: "https://www.youtube.com/watch?v=" + id, "data-video": "youtube" },
+                    text: hindi ? "वीडियो चलाएँ" : "Play video",
+                };
             },
         },
     });

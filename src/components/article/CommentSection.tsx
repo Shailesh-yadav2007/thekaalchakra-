@@ -50,7 +50,7 @@ export function CommentSection({ articleId, comments, lang }: CommentSectionProp
     };
 
     return (
-        <section className="comment-section">
+        <section className="comment-section" id="comments">
             <h2 className="section-title">
                 {isHindi ? `टिप्पणियाँ (${comments.length})` : `Comments (${comments.length})`}
             </h2>
