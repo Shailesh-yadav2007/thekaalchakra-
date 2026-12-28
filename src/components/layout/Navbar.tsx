@@ -230,7 +230,7 @@ export function Navbar({ lang }: NavbarProps) {
                         if ((e.target as Element).closest("a")) setIsMenuOpen(false);
                     }}>
                         <div className="drawer-header">
-                            <KaalchakraLogo lang={lang} size="sm" showTagline={false} />
+                            <KaalchakraLogo lang={lang} size="sm" />
                             <button onClick={() => setIsMenuOpen(false)} aria-label="Close menu"><X /></button>
                         </div>
                         <div className="drawer-settings">

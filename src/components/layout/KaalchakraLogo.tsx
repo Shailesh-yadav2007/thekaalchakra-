@@ -16,21 +16,19 @@ export function KaalchakraLogo({
     className = "",
 }: KaalchakraLogoProps) {
     const hindi = lang === "hindi";
-    const side = { sm: 80, md: 96, lg: 126 }[size];
+    const side = { sm: 54, md: 68, lg: 116 }[size];
+    const name = hindi ? "कालचक्र" : "Kaalchakra";
+    const tagline = hindi ? "ख़बर नहीं, हक़ीक़त" : "Beyond the headlines";
     return (
-        <Link prefetch={false} href={`/${lang}`} aria-label={hindi ? "कालचक्र होम" : "Kaalchakra home"}
-            className={`kaalchakra-brand inline-flex flex-col items-center ${className}`}>
-            <Image src="/kaalchakra.svg" alt="कालचक्र" width={side} height={side}
+        <Link prefetch={false} href={`/${lang}`} lang={hindi ? "hi" : "en"}
+            className={`kaalchakra-brand kaalchakra-brand--${size} ${className}`}>
+            <Image src="/kaalchakra.svg" alt="" width={side} height={side}
                 className="kaalchakra-mark" unoptimized loading={size === "lg" ? "eager" : "lazy"} />
-            <span className="compact-wordmark" aria-hidden="true">
-                {hindi ? "कालचक्र" : "Kaalchakra"}
-                <small>{hindi ? "ख़बर नहीं, हक़ीक़त" : "Beyond the headlines"}</small>
+            <span className="kaalchakra-wordmark">
+                <strong>{name}</strong>
+                {showTagline && <small>{tagline}</small>}
             </span>
-            {showTagline && (
-                <span className="text-xs font-medium mt-0.5">
-                    {hindi ? "ख़बर नहीं, हक़ीक़त" : "Beyond the headlines"}
-                </span>
-            )}
+            <span className="sr-only">{hindi ? "होम" : "Home"}</span>
         </Link>
     );
 }

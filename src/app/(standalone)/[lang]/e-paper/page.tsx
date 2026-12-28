@@ -9,7 +9,7 @@ import { prisma } from "@/lib/prisma";
 import { EPaperClient } from "@/components/epaper/EPaperClient";
 import { LanguageToggle } from "@/components/layout/LanguageToggle";
 import Link from "next/link";
-import Image from "next/image";
+import { KaalchakraLogo } from "@/components/layout/KaalchakraLogo";
 
 export const metadata: Metadata = {
     title: `E-Paper | ${siteConfig.name}`,
@@ -42,10 +42,7 @@ export default async function EPaperStandalonePage({ params }: { params: Promise
             {/* Custom Standalone Navbar */}
             <header className="bg-[var(--color-bg)] border-b border-[var(--color-border)] shadow-sm sticky top-0 z-50">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-                    <Link prefetch={false} href={`/${lang}`} className="flex items-center gap-2">
-                        <Image src="/kaalchakra.svg" alt="TheKaalchakra Logo" width={40} height={40} className="w-10 h-10 object-contain" />
-                        <span className="hidden sm:inline font-serif font-bold text-xl text-[var(--color-text)] tracking-tight">TheKaalchakra <span className="text-[var(--color-primary)] font-sans font-medium text-lg ml-1">E-Paper</span></span>
-                    </Link>
+                    <KaalchakraLogo lang={lang} size="sm" />
                     <div className="flex items-center gap-4 sm:gap-6">
                         <LanguageToggle lang={lang} />
                         <Link prefetch={false} href={`/${lang}`} className="text-sm font-medium text-[var(--color-text-secondary)] hover:text-[var(--color-primary)] transition-colors hidden sm:block">

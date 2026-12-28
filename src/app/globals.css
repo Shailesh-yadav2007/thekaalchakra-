@@ -132,11 +132,41 @@ img {
   box-shadow: var(--shadow-sm);
 }
 
+/* Keep the wordmark and tagline together at every viewport width. */
+.kaalchakra-brand {
+  --brand-size: 26px;
+  --brand-mark: 54px;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: .22em;
+  white-space: nowrap;
+  font-family: system-ui, "Noto Sans Devanagari", "Kohinoor Devanagari", sans-serif;
+  font-size: var(--brand-size);
+}
+.kaalchakra-brand--md { --brand-size: 30px; --brand-mark: 68px; }
+.kaalchakra-brand--lg {
+  --brand-size: clamp(34px, 4.15vw, 54px);
+  --brand-mark: clamp(78px, 9vw, 116px);
+}
 .kaalchakra-mark {
   display: block;
+  flex: none;
+  width: var(--brand-mark);
+  height: auto;
   aspect-ratio: 1;
   border-radius: 50%;
 }
+.kaalchakra-wordmark {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.22;
+}
+.kaalchakra-wordmark strong { font-weight: 850; letter-spacing: -.025em; }
+.kaalchakra-wordmark small { font-size: max(10px, .425em); font-weight: 600; }
+.kaalchakra-brand:lang(en) .kaalchakra-wordmark { font-size: .85em; }
+.kaalchakra-brand:lang(en) small { font-size: max(9px, .46em); }
 
 .header-main:has(.kaalchakra-mark) { padding-block: .25rem .5rem; }
 
@@ -3373,13 +3403,12 @@ img {
 @media (max-width: 1100px) {
   .hero-center-col { order: -1; }
   .hero-three-column-grid { grid-template-columns: minmax(0, 1fr); }
-  .header-left-block, .header-right-block { width: auto; }
-  .header-center-block .kaalchakra-mark { max-width: 106px; height: auto; }
+  .header-left-block, .header-right-block { width: 198px; }
   .utility-center { display: none; }
 }
 
 /* Reader navigation and touch controls. */
-.compact-wordmark, .story-dots, .rail-home, .reader-tools { display:none; }
+.story-dots, .rail-home, .reader-tools { display:none; }
 .hero-story { position:absolute; inset:0; touch-action:pan-y pinch-zoom; }
 .carousel-content-overlay .badge-live-hero { align-self:flex-start; }
 .carousel-title, .carousel-excerpt { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow:hidden; overflow-wrap:anywhere; }
@@ -3427,25 +3456,26 @@ html:has(.news-drawer[open]), html:has([aria-modal="true"][role="dialog"]) { ove
   body { font-family:system-ui,"Noto Sans Devanagari","Kohinoor Devanagari",sans-serif; }
   .header-wrapper { box-shadow:none; padding-top:env(safe-area-inset-top); }
   .utility-bar,.header-main .header-date-block,.header-main .btn-login-outline,.header-right-block>a,
-  .header-main .search-trigger-btn span,.btn-epaper-red svg,.nav-home-btn,.nav-menu-btn,.breaking-see-more,
-  .header-main .kaalchakra-brand>span:not(.compact-wordmark) { display:none; }
+  .header-main .search-trigger-btn span,.btn-epaper-red svg,.nav-home-btn,.nav-menu-btn,.breaking-see-more { display:none; }
   .header-wrapper .header-main { padding:0; border-bottom:1px solid var(--color-border); }
   .header-main-inner { min-height:64px; padding:0 10px 0 4px; display:grid; grid-template-columns:44px minmax(0,1fr) 44px auto; gap:2px; }
   .header-left-block { display:contents; }
+  .header-right-block { width:auto; }
   .header-left-block button { height:44px; width:44px; display:grid; place-items:center; padding:0; }
   .header-left-block .search-trigger-btn { grid-column:3; grid-row:1; }
   .header-center-block { grid-column:2; grid-row:1; }
   .header-right-block { grid-column:4; grid-row:1; }
   .btn-epaper-red { padding:8px 9px; font-size:13px; line-height:1.45; white-space:nowrap; background:#e71922; position:relative; }
   .btn-epaper-red::after { content:""; position:absolute; inset:-6px 0; }
-  .header-center-block .kaalchakra-brand { transform:translateX(clamp(0px, calc(30vw - 96px), 28px)); }
-  .header-wrapper .kaalchakra-brand,.reader-profile .kaalchakra-brand { flex-direction:row; align-items:center; gap:5px; }
-  .header-wrapper .kaalchakra-mark { width:clamp(42px,12.4vw,52px); height:auto; }
-  .compact-wordmark { display:flex; flex-direction:column; text-align:center; font-size:clamp(19px,5.65vw,24px); font-weight:850; line-height:1.23; letter-spacing:-.7px; }
-  .compact-wordmark small { font-size:10px; font-weight:600; letter-spacing:0; }
-  :is(.reader-profile,.footer) .kaalchakra-brand>span:not(.compact-wordmark) { display:none; }
-  .reader-profile .kaalchakra-mark { width:66px; }
-  .reader-profile .compact-wordmark { font-size:28px; }
+  .header-center-block .kaalchakra-brand {
+    --brand-size: clamp(20px, 6.35vw, 30px);
+    --brand-mark: clamp(42px, 13.3vw, 58px);
+    transform: translateX(clamp(0px, 30vw - 96px, 28px));
+  }
+  .header-center-block .kaalchakra-brand:lang(en) {
+    transform: translateX(clamp(0px, 30vw - 108px, 36px));
+  }
+  .drawer-header .kaalchakra-brand { --brand-mark: 44px; --brand-size: 21px; }
   .primary-nav-bar { border-top:0; }
   .primary-nav-inner { padding:0; }
   .primary-nav-list { position:relative; padding:0 4px; gap:0; overscroll-behavior-inline:contain; }
@@ -3495,7 +3525,7 @@ html:has(.news-drawer[open]), html:has([aria-modal="true"][role="dialog"]) { ove
   .footer-brand { grid-column:1/-1; }
   .footer-brand .social-icons-row { justify-content:center; }
   .footer-brand, .footer-brand p { text-align:center; margin-inline:auto; }
-  .footer-brand img { width:64px; }
+  .footer-brand .kaalchakra-brand { --brand-mark: 60px; }
   .footer-section:has(a[href$="/india"]) { display:none; }
   .footer-bottom { margin-top:18px; }
   .video-page.container { padding:16px; }
@@ -3543,10 +3573,8 @@ html:has(.news-drawer[open]), html:has([aria-modal="true"][role="dialog"]) { ove
   .tiptap-editor { min-width:0; overflow-wrap:anywhere; }
 }
 @media(max-width:355px) {
-  .compact-wordmark { font-size:17px; }
-  .header-wrapper .kaalchakra-mark { width:38px; }
-  .header-center-block .kaalchakra-brand { transform:none; }
-  .compact-wordmark small { font-size:9px; }
+  .header-center-block .kaalchakra-brand { --brand-size: 20px; --brand-mark: 40px; }
+  .header-center-block .kaalchakra-brand:lang(en) { --brand-size: 18px; --brand-mark: 36px; }
 }
 @media(prefers-reduced-motion:reduce) {
   .ticker-track,.live-dot { animation:none; }
