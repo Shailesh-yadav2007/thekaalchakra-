@@ -1,3 +1,8 @@
+import { NewsImage } from "@/components/article/NewsImage";
+import { ReaderTools } from "@/components/article/ReaderTools";
+import { cache } from "react";
+import { NewsUnavailable } from "@/components/article/NewsUnavailable";
+import { publishedNews } from "@/lib/news";
 import { Metadata } from "next";
 import { prisma } from "@/lib/prisma";
 import { notFound } from "next/navigation";
@@ -15,15 +20,32 @@ interface ArticlePageProps {
     params: Promise<{ lang: string; category: string; slug: string }>;
 }
 
+const getStory = cache(async (lang: SupportedLanguage, slug: string) => {
+    return prisma.article.findFirst({
+        where: { ...publishedNews(lang), ...(lang === "hindi" ? { slugHi: slug } : { slugEn: slug }) },
+        include: {
+            author: { select: { id: true, name: true, avatarUrl: true } },
+            editor: { select: { id: true, name: true } },
+            category: true,
+            tags: { include: { tag: true } },
+            comments: {
+                where: { approved: true },
+                select: { id: true, authorName: true, body: true, createdAt: true },
+                orderBy: { createdAt: "desc" },
+            },
+        },
+    }).catch((error: unknown) => {
+        console.error("Article unavailable", error instanceof Error ? error.name : "database");
+        return undefined;
+    });
+});
+
 export async function generateMetadata({ params }: ArticlePageProps): Promise<Metadata> {
     const { lang, slug } = await params;
     const isHindi = lang === "hindi";
 
-    const article = await prisma.article.findFirst({
-        where: isHindi ? { slugHi: slug, status: "PUBLISHED" } : { slugEn: slug, status: "PUBLISHED" },
-        include: { category: true },
-    });
-
+    const article = await getStory(lang as SupportedLanguage, slug);
+    if (article === undefined) return { title: "Kaalchakra", robots: { index: false } };
     if (!article) return { title: "Article Not Found" };
 
     const title = isHindi
@@ -54,23 +76,11 @@ export async function generateMetadata({ params }: ArticlePageProps): Promise<Me
 }
 
 export default async function ArticlePage({ params }: ArticlePageProps) {
-    const { lang, slug, category } = await params;
+    const { lang, slug } = await params;
     const isHindi = lang === "hindi";
 
-    const article = await prisma.article.findFirst({
-        where: isHindi ? { slugHi: slug, status: "PUBLISHED" } : { slugEn: slug, status: "PUBLISHED" },
-        include: {
-            author: { select: { id: true, name: true, avatarUrl: true } },
-            editor: { select: { id: true, name: true } },
-            category: true,
-            tags: { include: { tag: true } },
-            comments: {
-                where: { approved: true },
-                orderBy: { createdAt: "desc" },
-            },
-        },
-    });
-
+    const article = await getStory(lang as SupportedLanguage, slug);
+    if (article === undefined) return <NewsUnavailable lang={lang} />;
     if (!article) notFound();
 
     const title = isHindi ? article.titleHi : article.titleEn;
@@ -78,8 +88,8 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
     const body = isHindi ? article.bodyHi : article.bodyEn;
     const categoryName = isHindi ? article.category.nameHi : article.category.nameEn;
     const categorySlug = isHindi ? article.category.slugHi : article.category.slugEn;
-const wordCount = (body || "").replace(/<[^>]*>/g, "").trim().split(/\s+/).length;
-const readingTime = Math.max(1, Math.ceil(wordCount / 200));
+    const wordCount = (body || "").replace(/<[^>]*>/g, "").trim().split(/\s+/).length;
+    const readingTime = Math.max(1, Math.ceil(wordCount / 200));
     // JSON-LD Schema markup
     const jsonLd = {
         "@context": "https://schema.org",
@@ -105,15 +115,16 @@ const readingTime = Math.max(1, Math.ceil(wordCount / 200));
         : (article.slugHi && article.category.slugHi ? `/hindi/${article.category.slugHi}/${article.slugHi}` : (article.category.slugHi ? `/hindi/${article.category.slugHi}` : '/hindi'));
 
     return (
-        <> 
-             <ReadingProgress />
+        <>
+            <ReadingProgress />
             <SetAlternatePath path={alternatePath} />
             <script
                 type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+                dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
             />
 
             <article className="container article-page">
+                <ReaderTools title={title || ""} hi={isHindi} category={`/${lang}/${categorySlug}`} count={article.comments.length} />
                 {/* Breadcrumb */}
                 <nav className="breadcrumb" aria-label="Breadcrumb">
                     <a href={`/${lang}`}>{isHindi ? "होम" : "Home"}</a>
@@ -135,15 +146,14 @@ const readingTime = Math.max(1, Math.ceil(wordCount / 200));
                             {article.publishedAt && (
                                 <time dateTime={article.publishedAt.toISOString()}>
                                     {formatDate(article.publishedAt, lang as SupportedLanguage)}
-                              </time>  
-                                )}  
-                            <span className="updated-time">
-  🔄 {isHindi ? "अपडेट:" : "Updated:"}{" "}
-  {formatDate(article.updatedAt, lang as SupportedLanguage)}
-</span>
+                                </time>
+                            )}
                             <span className="reading-time">
-  • 🕒 {readingTime} min read
-</span>
+                                · {readingTime} {isHindi ? "मिनट" : "min read"}
+                            </span>
+                            <time className="updated-time" dateTime={article.updatedAt.toISOString()}>
+                                {isHindi ? "अपडेट" : "Updated"} · {formatDate(article.updatedAt, lang as SupportedLanguage)}
+                            </time>
                         </div>
                         <ShareButtons
                             url={`${siteConfig.url}/${lang}/${categorySlug}/${slug}`}
@@ -155,16 +165,16 @@ const readingTime = Math.max(1, Math.ceil(wordCount / 200));
                 {/* Featured Image */}
                 {article.featuredImage && (
                     <figure className="article-featured-image">
-                        <img
+                        <NewsImage sizes="(max-width: 800px) 94vw, 768px"
                             src={article.featuredImage}
                             alt={title || "Article image"}
-                            loading="eager"
+                            priority
                         />
                     </figure>
                 )}
 
                 {/* Article Body */}
-                <ArticleContent content={body || ""} />
+                <ArticleContent content={body || ""} hindi={isHindi} />
 
                 {/* Tags */}
                 {article.tags.length > 0 && (

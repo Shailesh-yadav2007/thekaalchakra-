@@ -1,6 +1,9 @@
+import { NewsImage } from "@/components/article/NewsImage";
+import { cardFields, publishedNews } from "@/lib/news";
 import { prisma } from "@/lib/prisma";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
+import { formatRelativeTime } from "@/lib/utils";
 import type { SupportedLanguage } from "@/lib/utils";
 
 interface TrendingNewsProps {
@@ -12,11 +15,8 @@ export async function TrendingNews({ lang }: TrendingNewsProps) {
 
     // Live data query: Fetch top 5 trending articles ordered by comments count or recency
     const trendingArticles = await prisma.article.findMany({
-        where: { status: "PUBLISHED" },
-        include: {
-            category: true,
-            _count: { select: { comments: true } },
-        },
+        where: publishedNews(lang),
+        select: cardFields,
         orderBy: [
             { comments: { _count: "desc" } },
             { publishedAt: "desc" },
@@ -34,7 +34,7 @@ export async function TrendingNews({ lang }: TrendingNewsProps) {
                     <span className="accent-bar" />
                     <h2 className="column-title">{isHindi ? "ट्रेंडिंग ख़बरें" : "Trending News"}</h2>
                 </div>
-                <Link href={`/${lang}`} className="column-see-more">
+                <Link prefetch={false} href={`/${lang}/search`} className="column-see-more">
                     <span>{isHindi ? "और देखें" : "See All"}</span>
                     <ChevronRight size={14} />
                 </Link>
@@ -46,7 +46,7 @@ export async function TrendingNews({ lang }: TrendingNewsProps) {
                     const title = (isHindi ? article.titleHi : article.titleEn) || "";
                     const slug = (isHindi ? article.slugHi : article.slugEn) || "";
                     const catSlug = (isHindi ? article.category.slugHi : article.category.slugEn) || "news";
-                    const relTimes = ["20m ago", "35m ago", "1h ago", "2h ago", "3h ago"];
+                    const formattedTime = formatRelativeTime(article.publishedAt, lang);
 
                     return (
                         <div key={article.id} className="trending-item">
@@ -54,15 +54,15 @@ export async function TrendingNews({ lang }: TrendingNewsProps) {
                                 <span className="trending-number">{idx + 1}</span>
                                 <div className="trending-text-block">
                                     <h3 className="trending-headline">
-                                        <Link href={`/${lang}/${catSlug}/${slug}`}>{title}</Link>
+                                        <Link prefetch={false} href={`/${lang}/${catSlug}/${slug}`}>{title}</Link>
                                     </h3>
-                                    <span className="trending-timestamp">{relTimes[idx % relTimes.length]}</span>
+                                    {formattedTime && <span className="trending-timestamp">{formattedTime}</span>}
                                 </div>
                             </div>
 
                             {article.featuredImage && (
-                                <Link href={`/${lang}/${catSlug}/${slug}`} className="trending-thumb-link">
-                                    <img
+                                <Link prefetch={false} href={`/${lang}/${catSlug}/${slug}`} className="trending-thumb-link">
+                                    <NewsImage sizes="100px"
                                         src={article.featuredImage}
                                         alt={title}
                                         className="trending-thumb-img"

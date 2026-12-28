@@ -1,4 +1,6 @@
-import { formatDate } from "@/lib/utils";
+import Link from "next/link";
+import { NewsImage } from "./NewsImage";
+import { formatRelativeTime } from "@/lib/utils";
 import type { SupportedLanguage } from "@/lib/utils";
 
 interface ArticleCardProps {
@@ -32,14 +34,13 @@ export function ArticleCard({ article, lang }: ArticleCardProps) {
     const catName = isHindi ? article.category.nameHi : article.category.nameEn;
 
     return (
-        <a href={`/${lang}/${catSlug}/${slug}`} className="article-card">
+        <Link prefetch={false} href={`/${lang}/${catSlug}/${slug}`} className="article-card">
             {article.featuredImage && (
                 <div className="article-card-image-wrapper">
-                    <img
+                    <NewsImage sizes="(max-width: 767px) 112px, (max-width: 1023px) 45vw, 320px"
                         src={article.featuredImage}
                         alt={title || ""}
                         className="article-card-image"
-                        loading="lazy"
                     />
                 </div>
             )}
@@ -50,10 +51,12 @@ export function ArticleCard({ article, lang }: ArticleCardProps) {
                 <div className="article-card-meta">
                     <span>{article.author.name}</span>
                     {article.publishedAt && (
-                        <time>{formatDate(article.publishedAt, lang)}</time>
+                        <time dateTime={new Date(article.publishedAt).toISOString()}>
+                            {formatRelativeTime(article.publishedAt, lang)}
+                        </time>
                     )}
                 </div>
             </div>
-        </a>
+        </Link>
     );
 }

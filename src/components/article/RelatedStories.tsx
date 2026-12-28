@@ -1,3 +1,4 @@
+import { cardFields, publishedNews } from "@/lib/news";
 import { prisma } from "@/lib/prisma";
 import { ArticleCard } from "./ArticleCard";
 import type { SupportedLanguage } from "@/lib/utils";
@@ -18,16 +19,13 @@ export async function RelatedStories({
     const relatedArticles = await prisma.article.findMany({
         where: {
             categoryId,
-            status: "PUBLISHED",
+            ...publishedNews(lang),
             id: { not: articleId },
         },
-        include: {
-            author: { select: { id: true, name: true, avatarUrl: true } },
-            category: true,
-        },
+        select: cardFields,
         orderBy: { publishedAt: "desc" },
         take: 4,
-    });
+    }).catch(() => []);
 
     if (relatedArticles.length === 0) return null;
 

@@ -1,3 +1,5 @@
+import { BreakingWindow } from "./BreakingWindow";
+import { publishedNews } from "@/lib/news";
 import { prisma } from "@/lib/prisma";
 import Link from "next/link";
 import { Zap, ChevronRight } from "lucide-react";
@@ -9,14 +11,10 @@ interface BreakingTickerProps {
 
 export async function BreakingTicker({ lang }: BreakingTickerProps) {
     const isHindi = lang === "hindi";
-
-    // Live data query: Fetch articles flagged as isBreaking and status PUBLISHED from Prisma DB
     const breakingArticles = await prisma.article.findMany({
-        where: {
-            isBreaking: true,
-            status: "PUBLISHED",
-        },
+        where: publishedNews(lang, true),
         select: {
+            publishedAt: true,
             id: true,
             titleEn: true,
             titleHi: true,
@@ -31,6 +29,7 @@ export async function BreakingTicker({ lang }: BreakingTickerProps) {
     if (breakingArticles.length === 0) return null;
 
     return (
+        <BreakingWindow date={breakingArticles[0].publishedAt}>
         <div className="breaking-ticker">
             <div className="breaking-ticker-inner">
                 {/* Fixed Red Pill Badge on Left */}
@@ -48,24 +47,26 @@ export async function BreakingTicker({ lang }: BreakingTickerProps) {
                             const catSlug = (isHindi ? article.category?.slugHi : article.category?.slugEn) || "news";
 
                             return (
-                                <div key={`${article.id}-${idx}`} className="ticker-item">
-                                    <Link href={`/${lang}/${catSlug}/${slug}`}>
+                                <BreakingWindow key={`${article.id}-${idx}`} date={article.publishedAt}>
+                                <div className="ticker-item">
+                                    <Link prefetch={false} href={`/${lang}/${catSlug}/${slug}`}>
                                         {title}
                                     </Link>
                                     <span className="ticker-bullet">•</span>
                                 </div>
+                                </BreakingWindow>
                             );
                         })}
                     </div>
                 </div>
 
                 {/* Right-aligned See More Link */}
-                <Link href={`/${lang}`} className="breaking-see-more">
+                <Link prefetch={false} href="#latest-news" className="breaking-see-more">
                     <span>{isHindi ? "और देखें" : "See More"}</span>
                     <ChevronRight size={16} />
                 </Link>
             </div>
         </div>
+        </BreakingWindow>
     );
 }
-

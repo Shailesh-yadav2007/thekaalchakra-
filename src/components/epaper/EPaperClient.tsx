@@ -1,20 +1,43 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { Share2 } from "lucide-react";
-import { Document, Page, pdfjs } from "react-pdf";
-import "react-pdf/dist/Page/AnnotationLayer.css";
-import "react-pdf/dist/Page/TextLayer.css";
+import dynamic from "next/dynamic";
+import { useEffect, useRef, useState } from "react";
+import { Newspaper, Share2 } from "lucide-react";
 
-// Configure worker strictly on client side to avoid DOMMatrix SSR errors
-if (typeof window !== "undefined") {
-    pdfjs.GlobalWorkerOptions.workerSrc = `//unpkg.com/pdfjs-dist@${pdfjs.version}/build/pdf.worker.min.mjs`;
+const PaperCover = dynamic(() => import("./PaperCover"), { ssr: false });
+
+function Cover({ url, hi }: { url: string; hi: boolean }) {
+    const box = useRef<HTMLDivElement>(null);
+    const [visible, setVisible] = useState(false);
+    useEffect(() => {
+        const element = box.current;
+        if (!element || !("IntersectionObserver" in window)) return;
+        const desktop = matchMedia("(min-width: 768px)");
+        const observer = new IntersectionObserver(([entry]) => {
+            if (entry.isIntersecting && desktop.matches) {
+                observer.disconnect();
+                setVisible(true);
+            }
+        });
+        function watch() {
+            observer.disconnect();
+            if (desktop.matches && element) observer.observe(element);
+            else setVisible(false);
+        }
+        watch();
+        desktop.addEventListener("change", watch);
+        return () => { observer.disconnect(); desktop.removeEventListener("change", watch); };
+    }, []);
+    return <div ref={box} className="h-full flex items-center justify-center gap-2">
+        {visible ? <PaperCover url={url} /> :
+            <><Newspaper size={24} />{hi ? "ई-पेपर खोलें" : "Open PDF"}</>}
+    </div>;
 }
 
 interface EPaperProps {
     id: string;
-    titleEn: string;
-    titleHi: string;
+    titleEn: string | null;
+    titleHi: string | null;
     language: string;
     publishDate: Date;
     pdfUrl: string;
@@ -22,7 +45,7 @@ interface EPaperProps {
 
 export function EPaperClient({ papers, isHindi }: { papers: EPaperProps[], isHindi: boolean }) {
     const handleShare = async (paper: EPaperProps) => {
-        const title = isHindi ? paper.titleHi : paper.titleEn;
+        const title = (isHindi ? paper.titleHi : paper.titleEn) || paper.titleHi || paper.titleEn || "Kaalchakra";
         if (navigator.share) {
             try {
                 await navigator.share({
@@ -57,37 +80,15 @@ export function EPaperClient({ papers, isHindi }: { papers: EPaperProps[], isHin
                         href={paper.pdfUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="relative block w-full bg-[var(--color-bg-secondary)] border-b border-[var(--color-border-light)] aspect-[3/4] overflow-hidden group-hover:opacity-95 transition-opacity"
+                        className="relative block w-full bg-[var(--color-bg-secondary)] border-b border-[var(--color-border-light)] h-20 md:h-auto md:aspect-[3/4] overflow-hidden group-hover:opacity-95 transition-opacity"
                     >
-                        <Document
-                            file={paper.pdfUrl}
-                            loading={
-                                <div className="absolute inset-0 flex items-center justify-center text-sm text-gray-400">
-                                    Loading cover...
-                                </div>
-                            }
-                            error={
-                                <div className="absolute inset-0 flex items-center justify-center text-sm text-red-400">
-                                    Viewer Error
-                                </div>
-                            }
-                            className="w-full flex justify-center h-full"
-                        >
-                            <Page
-                                pageNumber={1}
-                                width={300} // Approximate width to fit grid 
-                                renderTextLayer={false}
-                                renderAnnotationLayer={false}
-                                loading=""
-                                className="shadow-sm max-w-full"
-                            />
-                        </Document>
+                        <Cover url={paper.pdfUrl} hi={isHindi} />
                     </a>
 
                     {/* Paper Title */}
                     <div className="px-4 pt-4 pb-1">
                         <h2 className={`text-lg font-bold leading-tight text-[var(--color-text)] line-clamp-2 ${isHindi ? 'font-hindi' : ''}`}>
-                            {isHindi ? paper.titleHi : paper.titleEn}
+                            {(isHindi ? paper.titleHi : paper.titleEn) || paper.titleHi || paper.titleEn || "Kaalchakra"}
                         </h2>
                     </div>
 

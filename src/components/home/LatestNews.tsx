@@ -1,38 +1,30 @@
-import { prisma } from "@/lib/prisma";
+import Link from "next/link";
+import type { NewsCard } from "@/lib/news";
 import { ArticleCard } from "@/components/article/ArticleCard";
 import type { SupportedLanguage } from "@/lib/utils";
 
 interface LatestNewsProps {
     lang: SupportedLanguage;
+    articles: NewsCard[];
 }
 
-export async function LatestNews({ lang }: LatestNewsProps) {
+export function LatestNews({ lang, articles }: LatestNewsProps) {
     const isHindi = lang === "hindi";
 
-    const latestArticles = await prisma.article.findMany({
-        where: { status: "PUBLISHED" },
-        include: {
-            author: { select: { id: true, name: true, avatarUrl: true } },
-            category: true,
-        },
-        orderBy: { publishedAt: "desc" },
-        take: 8,
-    });
-
-    if (latestArticles.length === 0) return null;
+    if (articles.length === 0) return null;
 
     return (
-        <section className="latest-section">
+        <section id="latest-news" className="latest-section scroll-mt-24">
             <div className="section-header">
                 <h2 className="section-title">
-                    {isHindi ? "ताज़ा खबरें" : "Latest News"}
+                    {isHindi ? "मुख्य खबरें" : "Latest News"}
                 </h2>
-                <a href={`/${lang}`} className="section-see-all">
+                <Link prefetch={false} href={`/${lang}/search`} className="section-see-all">
                     {isHindi ? "सभी देखें →" : "See All →"}
-                </a>
+                </Link>
             </div>
             <div className="article-grid">
-                {latestArticles.map((article: typeof latestArticles[number]) => (
+                {articles.map((article: typeof articles[number]) => (
                     <ArticleCard key={article.id} article={article} lang={lang} />
                 ))}
             </div>

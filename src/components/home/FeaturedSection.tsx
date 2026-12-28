@@ -1,3 +1,4 @@
+import { cardFields, publishedNews } from "@/lib/news";
 import { prisma } from "@/lib/prisma";
 import { LeftHeadlines } from "@/components/home/LeftHeadlines";
 import { FeaturedCarousel } from "@/components/home/FeaturedCarousel";
@@ -8,31 +9,33 @@ interface FeaturedSectionProps {
     lang: SupportedLanguage;
 }
 
-export async function FeaturedSection({ lang }: FeaturedSectionProps) {
+export function getFeatured(lang: SupportedLanguage) {
     // Live data query: Fetch featured articles for center carousel
-    const featuredArticles = await prisma.article.findMany({
-        where: { status: "PUBLISHED" },
-        include: {
-            author: { select: { name: true } },
-            category: true,
-        },
+    return prisma.article.findMany({
+        where: publishedNews(lang),
+        select: cardFields,
         orderBy: { publishedAt: "desc" },
-        take: 5,
+        take: 9,
     });
 
+}
+
+export function FeaturedSection({ lang, featuredArticles }: FeaturedSectionProps & {
+    featuredArticles: Awaited<ReturnType<typeof getFeatured>>;
+}) {
     return (
         <section className="hero-grid-section">
             <div className="hero-grid-container">
                 <div className="hero-three-column-grid">
                     {/* Left Column: Top Headlines */}
                     <aside className="hero-left-col">
-                        <LeftHeadlines lang={lang} />
+                        <LeftHeadlines lang={lang} articles={featuredArticles.slice(1, 4)} />
                     </aside>
 
                     {/* Center Column: Featured Carousel */}
-                    <main className="hero-center-col">
-                        <FeaturedCarousel articles={featuredArticles} lang={lang} />
-                    </main>
+                    <div className="hero-center-col">
+                        <FeaturedCarousel articles={featuredArticles.slice(0, 5)} lang={lang} />
+                    </div>
 
                     {/* Right Column: Trending News */}
                     <aside className="hero-right-col">
@@ -43,4 +46,3 @@ export async function FeaturedSection({ lang }: FeaturedSectionProps) {
         </section>
     );
 }
-

@@ -1,3 +1,4 @@
+import { cardFields, publishedNews } from "@/lib/news";
 import { prisma } from "@/lib/prisma";
 import { formatDate } from "@/lib/utils";
 import type { SupportedLanguage } from "@/lib/utils";
@@ -11,11 +12,8 @@ export async function Sidebar({ lang }: SidebarProps) {
 
     // Most popular (most comments)
     const popularArticles = await prisma.article.findMany({
-        where: { status: "PUBLISHED" },
-        include: {
-            category: true,
-            _count: { select: { comments: true } },
-        },
+        where: publishedNews(lang),
+        select: cardFields,
         orderBy: { comments: { _count: "desc" } },
         take: 5,
     });

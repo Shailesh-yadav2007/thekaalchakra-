@@ -1,7 +1,10 @@
+import { NewsUnavailable } from "@/components/article/NewsUnavailable";
+import { offlineReport } from "@/lib/channel";
+import { VideoGrid } from "@/components/video/VideoGrid";
 import { Metadata } from "next";
 import { siteConfig } from "@/config/site";
 import { BreakingTicker } from "@/components/home/BreakingTicker";
-import { FeaturedSection } from "@/components/home/FeaturedSection";
+import { FeaturedSection, getFeatured } from "@/components/home/FeaturedSection";
 import { LatestNews } from "@/components/home/LatestNews";
 import { CategorySection } from "@/components/home/CategorySection";
 import { Sidebar } from "@/components/home/Sidebar";
@@ -31,34 +34,39 @@ export async function generateMetadata({ params }: HomePageProps): Promise<Metad
 export default async function HomePage({ params }: HomePageProps) {
     const { lang } = await params;
 
+    const featured = await getFeatured(lang as SupportedLanguage).catch((error) => {
+        console.error("Homepage articles unavailable", error?.code || error?.name);
+        return null;
+    });
+    if (!featured) {
+        const hindi = lang === "hindi";
+        return (
+            <div className="container offline-news">
+                <NewsUnavailable lang={lang} />
+                <section aria-label={hindi ? "वीडियो रिपोर्ट" : "Video report"}>
+                    <h2 className="section-title">{hindi ? "वीडियो रिपोर्ट" : "Video report"}</h2>
+                    <VideoGrid compact lang={lang as SupportedLanguage} videos={[offlineReport]} shorts={false} />
+                </section>
+            </div>
+        );
+    }
     return (
         <>
             {/* Breaking News Ticker */}
             <BreakingTicker lang={lang as SupportedLanguage} />
 
             {/* Featured Stories */}
-            <FeaturedSection lang={lang as SupportedLanguage} />
+            <FeaturedSection featuredArticles={featured} lang={lang as SupportedLanguage} />
 
             {/* Main Content Grid */}
             <div className="container">
                 <div className="content-grid">
                     {/* Main Column */}
                     <div className="main-column">
-                        <LatestNews lang={lang as SupportedLanguage} />
+                        <LatestNews articles={featured.slice(1)} lang={lang as SupportedLanguage} />
 
                         {/* Category Sections */}
-                        <CategorySection
-                            lang={lang as SupportedLanguage}
-                            categorySlug="politics"
-                        />
-                        <CategorySection
-                            lang={lang as SupportedLanguage}
-                            categorySlug="technology"
-                        />
-                        <CategorySection
-                            lang={lang as SupportedLanguage}
-                            categorySlug="sports"
-                        />
+                        <CategorySection lang={lang as SupportedLanguage} />
                     </div>
 
                     {/* Sidebar */}

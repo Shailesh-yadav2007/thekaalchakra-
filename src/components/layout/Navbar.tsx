@@ -1,30 +1,28 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import Link from "next/link";
-import Image from "next/image";
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
+import { sectionForSlug } from "@/config/categories";
 import { mainNavItems } from "@/config/navigation";
+import { siteConfig } from "@/config/site";
 import { LanguageToggle } from "@/components/layout/LanguageToggle";
+import { KaalchakraLogo } from "@/components/layout/KaalchakraLogo";
+import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { useAlternatePath } from "@/components/layout/AlternatePathContext";
-import { Search, Home, Menu, X, FileText, User, Facebook, Instagram, Youtube } from "lucide-react";
+import {
+    Search, Home, Menu, X, FileText, User, Facebook, Instagram, Youtube,
+    Info, Phone, Shield, FileCheck, Globe2, Landmark, MapPin, Flag, Briefcase, Trophy, Clapperboard, Cpu, GraduationCap, HeartPulse, Newspaper, Star
+} from "lucide-react";
 import type { SupportedLanguage } from "@/lib/utils";
+
+const icons = { "/india": Flag, "/state": MapPin, "/politics": Landmark, "/world": Globe2,
+    "/business": Briefcase, "/sports": Trophy, "/entertainment": Clapperboard, "/technology": Cpu,
+    "/education": GraduationCap, "/health": HeartPulse, "/opinion": Newspaper, "/videos": Youtube, "/special": Star };
 
 interface NavbarProps {
     lang: SupportedLanguage;
 }
-
-interface StockData {
-    name: string;
-    value: string;
-    change: string;
-    isPositive: boolean;
-}
-
-const XIcon = ({ size = 14 }: { size?: number }) => (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor">
-        <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-    </svg>
-);
 
 export function Navbar({ lang }: NavbarProps) {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -32,17 +30,36 @@ export function Navbar({ lang }: NavbarProps) {
     const { alternatePath } = useAlternatePath();
     const isHindi = lang === "hindi";
 
-    // Stock ticker data source (dynamic state)
-    const stock: StockData = {
-        name: "NIFTY",
-        value: "24,323.50",
-        change: "+0.56% ↑",
-        isPositive: true,
+    const pathname = usePathname();
+    const section = pathname.split("/")[2] || "";
+    const sectionInfo = sectionForSlug(section);
+    const active = (href: string) => {
+        const item = href.slice(1);
+        if (section === item || sectionInfo?.variants.includes(item) || (item === "e-paper" && section === "e-newspaper")) return "page" as const;
+        return undefined;
     };
+    const drawer = useRef<HTMLDialogElement>(null);
+    const rail = useRef<HTMLDivElement>(null);
+    useEffect(() => {
+        const track = rail.current;
+        const selected = track?.querySelector<HTMLElement>('[aria-current="page"]');
+        if (track && selected) track.scrollLeft = Math.max(0, selected.offsetLeft - track.clientWidth / 2 + selected.offsetWidth / 2);
+    }, [pathname]);
+    useEffect(() => {
+        if (!isMenuOpen) return;
+        const dialog = drawer.current;
+        dialog?.showModal();
+        return () => dialog?.close();
+    }, [isMenuOpen]);
+    function openMenu() {
+        setIsSearchOpen(false);
+        setIsMenuOpen(true);
+    }
 
     // Dates
     const now = new Date();
     const gregorianHindi = now.toLocaleDateString("hi-IN", {
+        timeZone: "Asia/Kolkata",
         weekday: "long",
         day: "numeric",
         month: "long",
@@ -50,13 +67,13 @@ export function Navbar({ lang }: NavbarProps) {
     });
 
     const gregorianEnglish = now.toLocaleDateString("en-US", {
+        timeZone: "Asia/Kolkata",
         weekday: "long",
         month: "long",
         day: "numeric",
         year: "numeric",
     });
 
-    const panchangDate = isHindi ? "आषाढ़ शुक्ल पक्ष, चतुर्थी" : "Ashadha Shukla Paksha, Chaturthi";
 
     return (
         <header className="header-wrapper">
@@ -67,7 +84,7 @@ export function Navbar({ lang }: NavbarProps) {
                     <div className="utility-left">
                         <time className="utility-date">{gregorianHindi}</time>
                         <span className="opacity-40">|</span>
-                        <Link href={`/${lang}/e-paper`} className="epaper-live-link">
+                        <Link prefetch={false} href={`/${lang}/e-paper`} className="epaper-live-link">
                             <span>{isHindi ? "आज का ई-अखबार" : "Today's E-Paper"}</span>
                             <span className="live-dot" />
                         </Link>
@@ -82,18 +99,16 @@ export function Navbar({ lang }: NavbarProps) {
                     <div className="utility-right">
                         <LanguageToggle lang={lang} alternatePath={alternatePath} />
                         <div className="social-icons-row hidden sm:flex">
-                            <a href="https://facebook.com" target="_blank" rel="noreferrer" className="social-icon-link" aria-label="Facebook">
-                                <Facebook size={14} />
-                            </a>
-                            <a href="https://x.com" target="_blank" rel="noreferrer" className="social-icon-link" aria-label="X">
-                                <XIcon size={14} />
-                            </a>
-                            <a href="https://instagram.com" target="_blank" rel="noreferrer" className="social-icon-link" aria-label="Instagram">
-                                <Instagram size={14} />
-                            </a>
-                            <a href="https://youtube.com" target="_blank" rel="noreferrer" className="social-icon-link" aria-label="YouTube">
+                            <a href={siteConfig.social.youtube} target="_blank" rel="noopener noreferrer" className="social-icon-link" aria-label="YouTube">
                                 <Youtube size={14} />
                             </a>
+                            <a href={siteConfig.social.instagram} target="_blank" rel="noopener noreferrer" className="social-icon-link" aria-label="Instagram">
+                                <Instagram size={14} />
+                            </a>
+                            <a href={siteConfig.social.facebook} target="_blank" rel="noopener noreferrer" className="social-icon-link" aria-label="Facebook">
+                                <Facebook size={14} />
+                            </a>
+
                         </div>
                     </div>
                 </div>
@@ -102,69 +117,54 @@ export function Navbar({ lang }: NavbarProps) {
             {/* 2. Middle Header / Masthead Area */}
             <div className="header-main">
                 <div className="header-main-inner">
-                    {/* Left Block: Search + Dates */}
+                    {/* Left Block: Mobile Drawer Trigger + Search + Dates */}
                     <div className="header-left-block">
+                        <button
+                            onClick={openMenu} aria-expanded={isMenuOpen}
+                            className="p-1.5 text-[var(--color-text)] hover:text-[var(--color-primary)] transition-colors md:hidden"
+                            aria-label="Toggle Menu"
+                        >
+                            {isMenuOpen ? <X size={22} /> : <Menu size={23} />}
+                        </button>
+
                         <button
                             onClick={() => setIsSearchOpen(!isSearchOpen)}
                             className="search-trigger-btn"
-                            aria-label="Search"
+                            aria-label="Search" aria-expanded={isSearchOpen}
                         >
-                            <Search size={18} />
-                            <span>{isHindi ? "खोजें" : "Search"}</span>
+                            <Search size={20} />
+                            <span className="hidden sm:inline">{isHindi ? "खोजें" : "Search"}</span>
                         </button>
 
-                        <div className="header-date-block">
+                        <div className="header-date-block hidden md:flex">
                             <span className="gregorian-date">{gregorianEnglish}</span>
-                            <span className="panchang-date">{panchangDate}</span>
+
                         </div>
                     </div>
 
-                    {/* Center Block: Masthead Brand */}
+                    {/* Center Block: Animated Kaalchakra Logo */}
                     <div className="header-center-block">
-                        <Link href={`/${lang}`} className="masthead-brand">
-                            <Image
-                                src="/logo.png"
-                                alt="TheKaalchakra Emblem"
-                                width={54}
-                                height={54}
-                                className="masthead-emblem"
-                                priority
-                            />
-                            <h1 className="masthead-wordmark">
-                                {isHindi ? "द कालचक्र" : "The Kaalchakra"}
-                            </h1>
-                        </Link>
-
-                        <div className="masthead-tagline-container">
-                            <div className="tagline-line" />
-                            <span className="masthead-tagline-text">
-                                {isHindi ? "खबर नहीं, हकीकत" : "Not Just News, The Truth"}
-                            </span>
-                            <div className="tagline-line" />
-                        </div>
+                        <KaalchakraLogo lang={lang} size="lg" showTagline={true} />
                     </div>
 
-                    {/* Right Block: Buttons & Stock Ticker */}
+                    {/* Right Block: Buttons & market link */}
                     <div className="header-right-block">
                         <div className="header-buttons-row">
-                            <Link href={`/${lang}/e-paper`} className="btn-epaper-red">
+                            <Link prefetch={false} href={`/${lang}/e-paper`} className="btn-epaper-red" aria-label={isHindi ? "ई-पेपर" : "E-Paper"}>
                                 <FileText size={16} />
-                                <span>{isHindi ? "ई-अखबार" : "E-Paper"}</span>
+                                <span>{isHindi ? "ई-पेपर" : "E-Paper"}</span>
                             </Link>
 
-                            <Link href="/admin/login" className="btn-login-outline">
+                            <Link prefetch={false} href="/admin/login" className="btn-login-outline hidden sm:flex">
                                 <User size={16} />
                                 <span>{isHindi ? "लॉग इन" : "Log In"}</span>
                             </Link>
                         </div>
 
-                        <div className="stock-ticker-row">
-                            <span className="stock-name">{stock.name}</span>
-                            <span className="stock-value">{stock.value}</span>
-                            <span className={`stock-change ${stock.isPositive ? "positive" : "negative"}`}>
-                                {stock.change}
-                            </span>
-                        </div>
+                        <a href="https://www.nseindia.com/" target="_blank" rel="noopener noreferrer"
+                            className="hidden lg:inline text-xs underline">
+                            {isHindi ? "बाज़ार देखें · NSE ↗" : "Market updates · NSE ↗"}
+                        </a>
                     </div>
                 </div>
             </div>
@@ -178,41 +178,42 @@ export function Navbar({ lang }: NavbarProps) {
                                 type="search"
                                 name="q"
                                 placeholder={isHindi ? "खबरें खोजें..." : "Search news..."}
-                                className="search-input"
+                                className="search-input" required aria-label={isHindi ? "खबरें खोजें" : "Search news"} onKeyDown={e => { if (e.key === "Escape") setIsSearchOpen(false); }}
                                 autoFocus
                             />
-                            <button type="submit" className="search-submit">
-                                <Search size={18} />
+                            <button type="submit" className="search-submit" aria-label={isHindi ? "खोजें" : "Submit search"}>
+                                <Search size={20} />
                             </button>
                         </form>
                     </div>
                 </div>
             )}
 
-            {/* 3. Primary Navigation Bar */}
+            {/* 3. Primary Category Navigation Bar */}
             <nav className="primary-nav-bar">
                 <div className="primary-nav-inner">
                     {/* Active Home Icon */}
-                    <Link href={`/${lang}`} className="nav-home-btn" aria-label="Home">
+                    <Link prefetch={false} href={`/${lang}`} className="nav-home-btn" aria-label="Home">
                         <Home size={18} />
                     </Link>
 
-                    {/* Horizontal 13 Categories */}
-                    <div className="primary-nav-list">
+                    {/* Horizontal Categories Scroll */}
+                    <div className="primary-nav-list" ref={rail}>
+                        <Link prefetch={false} href={`/${lang}`} aria-current={active("/")} className="primary-nav-link rail-home">{isHindi ? "होम" : "Home"}</Link>
                         {mainNavItems.map((item) => (
-                            <Link
+                            <Link prefetch={false}
                                 key={item.href}
                                 href={`/${lang}${item.href}`}
-                                className="primary-nav-link"
+                                className="primary-nav-link" aria-current={active(item.href)}
                             >
                                 {isHindi ? item.labelHi : item.label}
                             </Link>
                         ))}
                     </div>
 
-                    {/* All Categories / Menu Icon */}
+                    {/* All Categories Drawer Trigger */}
                     <button
-                        onClick={() => setIsMenuOpen(!isMenuOpen)}
+                        onClick={openMenu} aria-expanded={isMenuOpen}
                         className="nav-menu-btn"
                         aria-label="Toggle Category Menu"
                     >
@@ -221,24 +222,46 @@ export function Navbar({ lang }: NavbarProps) {
                 </div>
             </nav>
 
-            {/* Mobile Menu Drawer */}
             {isMenuOpen && (
-                <div className="mobile-menu">
-                    <nav className="mobile-nav">
-                        {mainNavItems.map((item) => (
-                            <Link
-                                key={item.href}
-                                href={`/${lang}${item.href}`}
-                                className="mobile-nav-link"
-                                onClick={() => setIsMenuOpen(false)}
-                            >
-                                {isHindi ? item.labelHi : item.label}
-                            </Link>
-                        ))}
-                    </nav>
-                </div>
+                <dialog className="news-drawer" ref={drawer} aria-label={isHindi ? "मेन्यू" : "Menu"}
+                    onCancel={() => setIsMenuOpen(false)}
+                    onClick={e => { if (e.target === e.currentTarget) setIsMenuOpen(false); }}>
+                    <div className="drawer-body" onClick={e => {
+                        if ((e.target as Element).closest("a")) setIsMenuOpen(false);
+                    }}>
+                        <div className="drawer-header">
+                            <KaalchakraLogo lang={lang} size="sm" showTagline={false} />
+                            <button onClick={() => setIsMenuOpen(false)} aria-label="Close menu"><X /></button>
+                        </div>
+                        <div className="drawer-settings">
+                            <LanguageToggle lang={lang} alternatePath={alternatePath} />
+                            <ThemeToggle />
+                        </div>
+                        <nav>
+                            <Link prefetch={false} href={`/${lang}`} aria-current={active("/")}><Home size={18} />{isHindi ? "होम" : "Home"}</Link>
+                            {mainNavItems.map(item => {
+                                const Icon = icons[item.href as keyof typeof icons] || Newspaper;
+                                return <Link prefetch={false} key={item.href} href={`/${lang}${item.href}`} aria-current={active(item.href)}>
+                                    <Icon size={18} /> {isHindi ? item.labelHi : item.label}
+                                </Link>;
+                            })}
+                            <Link prefetch={false} href={`/${lang}/e-paper`}><FileText size={18} />{isHindi ? "ई-पेपर" : "E-Paper"}</Link>
+                        </nav>
+                        <nav>
+                            <Link prefetch={false} href={`/${lang}/about`}><Info size={17} />{isHindi ? "हमारे बारे में" : "About us"}</Link>
+                            <Link prefetch={false} href={`/${lang}/contact`}><Phone size={17} />{isHindi ? "संपर्क करें" : "Contact"}</Link>
+                            <Link prefetch={false} href={`/${lang}/privacy-policy`}><Shield size={17} />{isHindi ? "गोपनीयता नीति" : "Privacy"}</Link>
+                            <Link prefetch={false} href={`/${lang}/terms`}><FileCheck size={17} />{isHindi ? "नियम व शर्तें" : "Terms"}</Link>
+                            <Link prefetch={false} href="/admin/login"><User size={17} />{isHindi ? "एडमिन लॉग इन" : "Admin login"}</Link>
+                        </nav>
+                        <div className="drawer-socials">
+                            <a href={siteConfig.social.youtube} target="_blank" rel="noopener noreferrer" aria-label="YouTube"><Youtube /></a>
+                            <a href={siteConfig.social.instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram"><Instagram /></a>
+                            <a href={siteConfig.social.facebook} target="_blank" rel="noopener noreferrer" aria-label="Facebook"><Facebook /></a>
+                        </div>
+                    </div>
+                </dialog>
             )}
         </header>
     );
 }
-
