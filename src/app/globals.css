@@ -365,6 +365,7 @@ img {
 }
 
 .header-buttons-row {
+  white-space: nowrap;
   display: flex;
   align-items: center;
   gap: 0.6rem;
@@ -2373,7 +2374,7 @@ img {
 .admin-login-card {
   background: var(--color-bg);
   border-radius: var(--radius-lg);
-  padding: 2.5rem;
+  padding: clamp(1.25rem, 6vw, 2.5rem);
   width: 100%;
   max-width: 400px;
   box-shadow: var(--shadow-lg);
@@ -2404,7 +2405,7 @@ img {
 
 .admin-login-error {
   background: #fee2e2;
-  color: #dc2626;
+  color: #991b1b;
   padding: 0.625rem 1rem;
   border-radius: var(--radius-sm);
   font-size: 0.85rem;
@@ -3403,8 +3404,17 @@ img {
 @media (max-width: 1100px) {
   .hero-center-col { order: -1; }
   .hero-three-column-grid { grid-template-columns: minmax(0, 1fr); }
-  .header-left-block, .header-right-block { width: 198px; }
+  .header-left-block, .header-right-block { width: 228px; }
   .utility-center { display: none; }
+}
+
+@media (min-width: 768px) and (max-width: 940px) {
+  .header-buttons-row { gap: .45rem; }
+  .header-buttons-row .btn-login-outline, .header-buttons-row .btn-epaper-red {
+    padding-inline: .65rem;
+    font-size: .8125rem;
+  }
+  .header-buttons-row .btn-login-outline svg { display: none; }
 }
 
 /* Reader navigation and touch controls. */

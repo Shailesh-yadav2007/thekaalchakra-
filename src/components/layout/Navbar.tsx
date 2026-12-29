@@ -157,7 +157,7 @@ export function Navbar({ lang }: NavbarProps) {
 
                             <Link prefetch={false} href="/admin/login" className="btn-login-outline hidden sm:flex">
                                 <User size={16} />
-                                <span>{isHindi ? "लॉग इन" : "Log In"}</span>
+                                <span>Editorial Login</span>
                             </Link>
                         </div>
 
@@ -252,7 +252,7 @@ export function Navbar({ lang }: NavbarProps) {
                             <Link prefetch={false} href={`/${lang}/contact`}><Phone size={17} />{isHindi ? "संपर्क करें" : "Contact"}</Link>
                             <Link prefetch={false} href={`/${lang}/privacy-policy`}><Shield size={17} />{isHindi ? "गोपनीयता नीति" : "Privacy"}</Link>
                             <Link prefetch={false} href={`/${lang}/terms`}><FileCheck size={17} />{isHindi ? "नियम व शर्तें" : "Terms"}</Link>
-                            <Link prefetch={false} href="/admin/login"><User size={17} />{isHindi ? "एडमिन लॉग इन" : "Admin login"}</Link>
+                            <Link prefetch={false} href="/admin/login"><User size={17} />Editorial Login</Link>
                         </nav>
                         <div className="drawer-socials">
                             <a href={siteConfig.social.youtube} target="_blank" rel="noopener noreferrer" aria-label="YouTube"><Youtube /></a>

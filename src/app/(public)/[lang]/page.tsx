@@ -1,6 +1,3 @@
-import Link from "next/link";
-import { archive } from "@/lib/epaper-archive";
-import { EPaperClient } from "@/components/epaper/EPaperClient";
 import { offlineReport } from "@/lib/channel";
 import { VideoGrid } from "@/components/video/VideoGrid";
 import { Metadata } from "next";
@@ -44,23 +41,12 @@ export default async function HomePage({ params }: HomePageProps) {
         const hindi = lang === "hindi";
         return (
             <div className="container offline-news">
-                <section className="pt-4" aria-labelledby="print-archive">
-                    <div className="mb-3 flex items-center justify-between">
-                        <h1 id="print-archive" className="text-xl font-bold border-l-4 border-[var(--color-primary)] pl-2">
-                            {hindi ? "ई-पेपर संग्रह" : "Hindi e-papers"}
-                        </h1>
-                        <Link prefetch={false} href={`/${lang}/e-paper`} className="py-3 font-bold text-sm">
-                            {hindi ? "सभी अंक देखें" : "All editions"} →
-                        </Link>
-                    </div>
-                    <EPaperClient papers={archive.slice(0, 4)} isHindi={hindi} compact />
-                </section>
                 <div role="status" className="flex flex-wrap items-center justify-between gap-x-3 text-sm text-[var(--color-text-secondary)]">
                     <span>{hindi ? "ताज़ा खबरें फ़िलहाल उपलब्ध नहीं हैं।" : "Latest news is temporarily unavailable."}</span>
                     <a href={`/${lang}`} className="font-semibold underline py-3">{hindi ? "फिर कोशिश करें" : "Try again"}</a>
                 </div>
                 <section aria-label={hindi ? "वीडियो रिपोर्ट" : "Video report"}>
-                    <h2 className="section-title">{hindi ? "वीडियो रिपोर्ट" : "Video report"}</h2>
+                    <h1 className="section-title">{hindi ? "वीडियो रिपोर्ट" : "Video report"}</h1>
                     <VideoGrid compact lang={lang as SupportedLanguage} videos={[offlineReport]} shorts={false} />
                 </section>
             </div>

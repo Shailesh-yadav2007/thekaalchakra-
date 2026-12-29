@@ -14,8 +14,8 @@ const Reader = dynamic(() => import("./PaperReader"), {
     </div>,
 });
 
-export function EPaperClient({ papers, isHindi: hi, compact = false }: {
-    papers: Edition[]; isHindi: boolean; compact?: boolean;
+export function EPaperClient({ papers, isHindi: hi }: {
+    papers: Edition[]; isHindi: boolean;
 }) {
     const [selected, setSelected] = useState<Edition | null>(null);
     const [copied, setCopied] = useState("");
@@ -43,7 +43,7 @@ export function EPaperClient({ papers, isHindi: hi, compact = false }: {
                         : (hi ? paper.titleHi : paper.titleEn) || paper.titleHi || paper.titleEn;
                     const title = [hi ? "कालचक्र" : "Kaalchakra", label, date].join(" · ");
                     return (
-                        <article key={paper.id} className={`relative flex flex-col bg-[var(--color-bg)] rounded-xl border border-[var(--color-border)] overflow-hidden shadow-sm ${compact && index >= 2 ? index === 2 ? "max-sm:hidden" : "max-lg:hidden" : ""}`}>
+                        <article key={paper.id} className="relative flex flex-col bg-[var(--color-bg)] rounded-xl border border-[var(--color-border)] overflow-hidden shadow-sm">
                             <a href={paper.pdfUrl} target="_blank" rel="noopener noreferrer"
                                 aria-label={`${hi ? "पढ़ें" : "Read"} ${title}`}
                                 onClick={event => {

@@ -103,7 +103,9 @@ function AgreementModal({
     );
 }
 
-export default function AdminLoginPage() {
+const unavailable = "Editorial Login is temporarily unavailable. Please try again later.";
+
+export default function EditorialLoginPage() {
     const router = useRouter();
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
@@ -118,27 +120,34 @@ export default function AdminLoginPage() {
     };
 
     const handleAgreeAndLogin = async () => {
+        if (loading) return;
         setShowAgreement(false);
         setLoading(true);
         setError("");
 
         try {
             const result = await signIn("credentials", {
-                email,
+                email: email.trim(),
                 password,
                 redirect: false,
             });
 
-            if (result?.error) {
-                setError("Invalid email or password");
-                setLoading(false);
+            // Auth.js can return HTTP 200 with an error in the redirect URL.
+            // Only a rejected credentials check means the email or password was wrong.
+            if (result?.error === "CredentialsSignin" && result.code === "credentials") {
+                setError("Invalid email or password.");
+            } else if (result?.error === "MissingCSRF") {
+                setError("Your sign-in session expired. Refresh this page and try again.");
+            } else if (!result?.ok || result.error || !result.url) {
+                setError(unavailable);
             } else {
                 router.replace("/admin");
+                return;
             }
         } catch {
-            setError("Something went wrong. Please try again.");
-            setLoading(false);
+            setError("Could not reach Editorial Login. Please check your connection and try again.");
         }
+        setLoading(false);
     };
 
     return (
@@ -146,16 +155,17 @@ export default function AdminLoginPage() {
             <div className="admin-login-card">
                 <div className="admin-login-header">
                     <h1 className="admin-login-title">TheKaalchakra</h1>
-                    <p className="admin-login-subtitle">Admin Portal</p>
+                    <p className="admin-login-subtitle">Editorial Login</p>
                 </div>
 
                 <form onSubmit={handleSubmit} className="admin-login-form">
-                    {error && <div className="admin-login-error">{error}</div>}
+                    {error && <div className="admin-login-error" role="alert">{error}</div>}
 
                     <div className="form-group">
                         <label htmlFor="email">Email</label>
                         <input
                             id="email"
+                            autoComplete="username"
                             type="email"
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
@@ -169,6 +179,7 @@ export default function AdminLoginPage() {
                         <label htmlFor="password">Password</label>
                         <input
                             id="password"
+                            autoComplete="current-password"
                             type="password"
                             value={password}
                             onChange={(e) => setPassword(e.target.value)}

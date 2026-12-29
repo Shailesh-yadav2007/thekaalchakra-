@@ -11,7 +11,7 @@ export default async function Profile({ params }: { params: Promise<{ lang: Supp
     const { lang } = await params;
     const hi = lang === "hindi";
     const links = [
-        { href: "/admin/login", Icon: User, label: hi ? "एडमिन लॉग इन" : "Admin login" },
+        { href: "/admin/login", Icon: User, label: "Editorial Login" },
         { href: `/${lang}/about`, Icon: Info, label: hi ? "हमारे बारे में" : "About us" },
         { href: `/${lang}/contact`, Icon: Phone, label: hi ? "संपर्क करें" : "Contact" },
         { href: `/${lang}/privacy-policy`, Icon: Shield, label: hi ? "गोपनीयता नीति" : "Privacy policy" },
