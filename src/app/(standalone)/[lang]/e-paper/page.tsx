@@ -1,4 +1,4 @@
-import { NewsUnavailable } from "@/components/article/NewsUnavailable";
+import { archive, withArchive } from "@/lib/epaper-archive";
 import { MobileBottomNav } from "@/components/layout/MobileBottomNav";
 import { Suspense } from "react";
 import { isValidLanguage } from "@/lib/utils";
@@ -16,29 +16,26 @@ export const metadata: Metadata = {
     description: "Read the latest e-newspapers from TheKaalchakra",
 };
 
+// Stream the checked-in archive immediately, including during an editorial DB outage.
+async function Editions({ isHindi }: { isHindi: boolean }) {
+    const rows = await prisma.eNewspaper.findMany({
+        where: { language: isHindi ? "HINDI" : "ENGLISH", publishDate: { lte: new Date() } },
+        orderBy: { publishDate: "desc" },
+        select: { id: true, titleHi: true, titleEn: true, language: true, publishDate: true, pdfUrl: true },
+    }).catch(() => []);
+    const papers = withArchive(rows.map(({ publishDate, ...paper }) => ({
+        ...paper, day: publishDate.toISOString().slice(0, 10),
+    })));
+    return <EPaperClient papers={papers} isHindi={isHindi} />;
+}
+
 export default async function EPaperStandalonePage({ params }: { params: Promise<{ lang: string }> }) {
     const { lang } = await params;
     if (!isValidLanguage(lang)) notFound();
     const isHindi = lang === 'hindi';
 
-    const newspapers = await prisma.eNewspaper.findMany({
-        where: { language: isHindi ? "HINDI" : "ENGLISH" },
-        orderBy: { publishDate: "desc" },
-    }).catch(() => null);
-
-    const serializedNewspapers = newspapers?.map(n => ({
-        id: n.id,
-        titleEn: n.titleEn,
-        titleHi: n.titleHi,
-        language: n.language,
-        publishDate: n.publishDate, // Pass as string? the client will receive it as ISO string from Server Component
-        pdfUrl: n.pdfUrl
-    }));
-
-    // We evaluate Hindi based on the URL lang param now
-
     return (
-        <div className="min-h-screen pb-20 md:pb-0 bg-[var(--color-bg-secondary)] text-[var(--color-text)] transition-colors">
+        <div lang={isHindi ? "hi" : "en"} className="min-h-screen pb-24 md:pb-8 bg-[var(--color-bg-secondary)] text-[var(--color-text)] transition-colors">
             {/* Custom Standalone Navbar */}
             <header className="bg-[var(--color-bg)] border-b border-[var(--color-border)] shadow-sm sticky top-0 z-50">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
@@ -53,15 +50,13 @@ export default async function EPaperStandalonePage({ params }: { params: Promise
             </header>
 
             {/* Main Content */}
-            <main className="py-8">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-6">
-                    <h1 className="text-2xl font-bold text-[var(--color-text)]">
-                        {isHindi ? "सभी ई-अखबार" : "All E-Papers"}
-                    </h1>
-                </div>
-
-                {/* Client Component for the Grid (handles react-pdf and sharing) */}
-                {serializedNewspapers ? <EPaperClient papers={serializedNewspapers} isHindi={isHindi} /> : <NewsUnavailable lang={lang} />}
+            <main className="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8 py-5 sm:py-8">
+                <h1 className="border-l-4 border-[var(--color-primary)] pl-3 text-2xl font-extrabold mb-5">
+                    {isHindi ? "ई-पेपर संग्रह" : "E-paper archive"}
+                </h1>
+                <Suspense fallback={<EPaperClient papers={archive} isHindi={isHindi} />}>
+                    <Editions isHindi={isHindi} />
+                </Suspense>
             </main>
             <Suspense><MobileBottomNav lang={lang} /></Suspense>
         </div>

@@ -85,7 +85,7 @@ export function Navbar({ lang }: NavbarProps) {
                         <time className="utility-date">{gregorianHindi}</time>
                         <span className="opacity-40">|</span>
                         <Link prefetch={false} href={`/${lang}/e-paper`} className="epaper-live-link">
-                            <span>{isHindi ? "आज का ई-अखबार" : "Today's E-Paper"}</span>
+                            <span>{isHindi ? "ई-पेपर संग्रह" : "E-Paper Archive"}</span>
                             <span className="live-dot" />
                         </Link>
                     </div>
