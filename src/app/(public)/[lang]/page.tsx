@@ -5,7 +5,9 @@ import { siteConfig } from "@/config/site";
 import { BreakingTicker } from "@/components/home/BreakingTicker";
 import { FeaturedSection, getFeatured } from "@/components/home/FeaturedSection";
 import { LatestNews } from "@/components/home/LatestNews";
-import { CategorySection } from "@/components/home/CategorySection";
+import { InfiniteNews } from "@/components/article/InfiniteNews";
+import { newsCursor } from "@/lib/news-feed";
+import { CategorySection, getCategoryPreviews } from "@/components/home/CategorySection";
 import { Sidebar } from "@/components/home/Sidebar";
 import type { SupportedLanguage } from "@/lib/utils";
 
@@ -33,11 +35,11 @@ export async function generateMetadata({ params }: HomePageProps): Promise<Metad
 export default async function HomePage({ params }: HomePageProps) {
     const { lang } = await params;
 
-    const featured = await getFeatured(lang as SupportedLanguage).catch((error) => {
+    const featuredRows = await getFeatured(lang as SupportedLanguage).catch((error) => {
         console.error("Homepage articles unavailable", error?.code || error?.name);
         return null;
     });
-    if (!featured) {
+    if (!featuredRows) {
         const hindi = lang === "hindi";
         return (
             <div className="container offline-news">
@@ -52,6 +54,16 @@ export default async function HomePage({ params }: HomePageProps) {
             </div>
         );
     }
+    const featured = featuredRows.slice(0, 9);
+    const previews = await getCategoryPreviews(lang as SupportedLanguage);
+    const excludedIds = [
+        ...featured.map(article => article.id),
+        ...previews.desh.map(article => article.id),
+        ...previews.rajya.map(article => article.id),
+        ...(previews.videoArticle ? [previews.videoArticle.id] : []),
+        ...(previews.editorialArticle ? [previews.editorialArticle.id] : []),
+    ];
+    const cursor = newsCursor(featured[featured.length - 1]);
     return (
         <>
             {/* Breaking News Ticker */}
@@ -68,7 +80,23 @@ export default async function HomePage({ params }: HomePageProps) {
                         <LatestNews articles={featured.slice(1)} lang={lang as SupportedLanguage} />
 
                         {/* Category Sections */}
-                        <CategorySection lang={lang as SupportedLanguage} />
+                        <CategorySection lang={lang as SupportedLanguage} previews={previews} />
+
+                        {featuredRows.length > featured.length && cursor && (
+                            <section className="latest-section mt-8">
+                                <div className="section-header">
+                                    <h2 className="section-title">{lang === "hindi" ? "और खबरें" : "More news"}</h2>
+                                </div>
+                                <InfiniteNews
+                                    key={lang}
+                                    lang={lang as SupportedLanguage}
+                                    initialCursor={cursor}
+                                    initialHasMore
+                                    excludedIds={excludedIds}
+                                    fallbackPath={`/${lang}/search`}
+                                />
+                            </section>
+                        )}
                     </div>
 
                     {/* Sidebar */}
@@ -80,3 +108,4 @@ export default async function HomePage({ params }: HomePageProps) {
         </>
     );
 }
+

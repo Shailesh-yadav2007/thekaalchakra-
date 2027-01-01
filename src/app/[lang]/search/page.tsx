@@ -1,8 +1,9 @@
-import { cardFields, publishedNews } from '@/lib/news';
+import { cardFields } from '@/lib/news';
 import { NewsUnavailable } from '@/components/article/NewsUnavailable';
 import { Metadata } from 'next';
 import { prisma } from '@/lib/prisma';
-import { ArticleCard } from '@/components/article/ArticleCard';
+import { InfiniteNews } from '@/components/article/InfiniteNews';
+import { newsCursor, newsFeedWhere } from '@/lib/news-feed';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { parsePage, pageSize } from '@/lib/sections';
@@ -37,25 +38,9 @@ export default async function SearchPage(
         return `/${lang}/search?${query}`;
     };
 
-    // Search across both English and Hindi title, excerpt, and body fields
-    const searchConditions = [
-        { titleEn: { contains: searchQuery, mode: 'insensitive' as const } },
-        { titleHi: { contains: searchQuery, mode: 'insensitive' as const } },
-        { excerptEn: { contains: searchQuery, mode: 'insensitive' as const } },
-        { excerptHi: { contains: searchQuery, mode: 'insensitive' as const } },
-        { bodyEn: { contains: searchQuery, mode: 'insensitive' as const } },
-        { bodyHi: { contains: searchQuery, mode: 'insensitive' as const } },
-    ];
-
-    // Keep a bilingual search but open only versions with a valid title and slug.
-    // Fetch one extra row to avoid a second full-text scan just to count results.
+    // Fetch one extra row; the feed uses the identical language and search filter.
     const rows = await prisma.article.findMany({
-        where: searchQuery ? {
-            AND: [
-                { OR: [publishedNews('hindi'), publishedNews('english')] },
-                { OR: searchConditions },
-            ],
-        } : publishedNews(lang),
+        where: newsFeedWhere(lang, undefined, searchQuery),
         select: cardFields,
         orderBy: [{ publishedAt: 'desc' }, { id: 'desc' }],
         skip: (page - 1) * pageSize, take: pageSize + 1,
@@ -78,25 +63,24 @@ export default async function SearchPage(
 
             {articles.length > 0 ? (
                 <>
-                    <div className="article-grid">
-                        {articles.map((article) => {
-                            const hasHindi = article.titleHi && article.slugHi;
-                            const hasEnglish = article.titleEn && article.slugEn;
-                            const version = isHindi ? (hasHindi ? 'hindi' : 'english') : (hasEnglish ? 'english' : 'hindi');
-                            return <ArticleCard key={article.id} article={article} lang={version} />;
-                        })}
-                    </div>
-                    {(page > 1 || hasNext) && (
+                    {page > 1 && (
                         <nav className="pagination" aria-label={isHindi ? "खबरों के पृष्ठ" : "Pages"}>
-                            {page > 1 && <Link prefetch={false} className="pagination-btn" href={pageHref(page - 1)}>
+                            <Link prefetch={false} className="pagination-btn" href={pageHref(page - 1)}>
                                 {isHindi ? '← पिछला' : '← Previous'}
-                            </Link>}
-                            <span aria-current="page">{isHindi ? 'पृष्ठ' : 'Page'} {page}</span>
-                            {hasNext && <Link prefetch={false} className="pagination-btn" href={pageHref(page + 1)}>
-                                {isHindi ? 'अगला →' : 'Next →'}
-                            </Link>}
+                            </Link>
                         </nav>
                     )}
+                    <InfiniteNews
+                        key={`${lang}/${searchQuery}/${page}`}
+                        lang={lang}
+                        initialArticles={articles}
+                        initialCursor={newsCursor(articles[articles.length - 1])}
+                        initialHasMore={hasNext}
+                        query={searchQuery}
+                        bilingualSearch
+                        fallbackPath={`/${lang}/search${searchQuery ? `?${new URLSearchParams({ q: searchQuery })}` : ''}`}
+                        initialNextPage={page + 1}
+                    />
                 </>
             ) : (
                 <div className="flex flex-col items-center justify-center py-16 bg-[var(--color-bg-secondary)] rounded-xl border border-[var(--color-border-light)] text-center px-4">
@@ -118,3 +102,4 @@ export default async function SearchPage(
         </div>
     );
 }
+

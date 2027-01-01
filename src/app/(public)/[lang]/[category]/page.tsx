@@ -4,7 +4,8 @@ import { NewsUnavailable } from "@/components/article/NewsUnavailable";
 import { SetAlternatePath } from "@/components/layout/SetAlternatePath";
 import { notFound } from "next/navigation";
 import { siteConfig } from "@/config/site";
-import { ArticleCard } from "@/components/article/ArticleCard";
+import { InfiniteNews } from "@/components/article/InfiniteNews";
+import { newsCursor } from "@/lib/news-feed";
 import type { SupportedLanguage } from "@/lib/utils";
 
 interface CategoryPageProps {
@@ -71,44 +72,26 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
                 </div>
             ) : (
                 <>
-                    <div className="article-grid">
-                        {articles.map((article: typeof articles[number]) => (
-                            <ArticleCard
-                                key={article.id}
-                                article={article}
-                                lang={lang as SupportedLanguage}
-                            />
-                        ))}
-                    </div>
-
-                    {/* Pagination */}
-                    {totalPages > 1 && (
-                        <nav className="pagination" aria-label="Pagination">
-                            {page > 1 && (
-                                <a
-                                    href={`/${lang}/${category}?page=${page - 1}`}
-                                    className="pagination-btn"
-                                >
-                                    {isHindi ? "← पिछला" : "← Previous"}
-                                </a>
-                            )}
-                            <span className="pagination-info">
-                                {isHindi
-                                    ? `पृष्ठ ${page} / ${totalPages}`
-                                    : `Page ${page} of ${totalPages}`}
-                            </span>
-                            {page < totalPages && (
-                                <a
-                                    href={`/${lang}/${category}?page=${page + 1}`}
-                                    className="pagination-btn"
-                                >
-                                    {isHindi ? "अगला →" : "Next →"}
-                                </a>
-                            )}
+                    {page > 1 && (
+                        <nav className="pagination" aria-label={isHindi ? "खबरों के पृष्ठ" : "Pages"}>
+                            <a href={`/${lang}/${category}?page=${page - 1}`} className="pagination-btn">
+                                {isHindi ? "← पिछला" : "← Previous"}
+                            </a>
                         </nav>
                     )}
+                    <InfiniteNews
+                        key={`${lang}/${category}/${page}`}
+                        lang={lang as SupportedLanguage}
+                        initialArticles={articles}
+                        initialCursor={newsCursor(articles[articles.length - 1])}
+                        initialHasMore={page < totalPages}
+                        categoryId={cat.id ?? undefined}
+                        fallbackPath={`/${lang}/${category}`}
+                        initialNextPage={page + 1}
+                    />
                 </>
             )}
         </div>
     );
 }
+

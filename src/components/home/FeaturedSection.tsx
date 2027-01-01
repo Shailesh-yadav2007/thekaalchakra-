@@ -14,8 +14,8 @@ export function getFeatured(lang: SupportedLanguage) {
     return prisma.article.findMany({
         where: publishedNews(lang),
         select: cardFields,
-        orderBy: { publishedAt: "desc" },
-        take: 9,
+        orderBy: [{ publishedAt: "desc" }, { id: "desc" }],
+        take: 10, // One extra to tell whether the archive continues.
     });
 
 }
@@ -46,3 +46,4 @@ export function FeaturedSection({ lang, featuredArticles }: FeaturedSectionProps
         </section>
     );
 }
+

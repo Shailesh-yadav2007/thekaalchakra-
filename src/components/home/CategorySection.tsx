@@ -6,12 +6,7 @@ import Link from "next/link";
 import { Play, ChevronRight } from "lucide-react";
 import type { SupportedLanguage } from "@/lib/utils";
 
-interface CategorySectionProps {
-    lang: SupportedLanguage;
-}
-
-export async function CategorySection({ lang }: CategorySectionProps) {
-    const isHindi = lang === "hindi";
+export async function getCategoryPreviews(lang: SupportedLanguage) {
 
     const latest = (slugs: string[], take: number) => prisma.article.findMany({
         where: { ...publishedNews(lang), category: { slugEn: { in: slugs } } },
@@ -25,6 +20,13 @@ export async function CategorySection({ lang }: CategorySectionProps) {
         latest(["video", "videos", "multimedia"], 1),
         latest(["editorial", "opinion", "vichar"], 1),
     ]);
+
+    return { desh, rajya, videoArticle, editorialArticle };
+}
+
+export function CategorySection({ lang, previews }: { lang: SupportedLanguage; previews: Awaited<ReturnType<typeof getCategoryPreviews>> }) {
+    const isHindi = lang === "hindi";
+    const { desh, rajya, videoArticle, editorialArticle } = previews;
 
     return (
         <section className="four-category-section">
@@ -201,3 +203,4 @@ export async function CategorySection({ lang }: CategorySectionProps) {
         </section>
     );
 }
+

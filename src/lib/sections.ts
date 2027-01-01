@@ -4,7 +4,9 @@ import { prisma } from "@/lib/prisma";
 import { cardFields, publishedNews } from "@/lib/news";
 import type { SupportedLanguage } from "@/lib/utils";
 
-export const pageSize = 12;
+import { newsFeedPageSize } from "@/lib/news-feed";
+
+export const pageSize = newsFeedPageSize;
 
 export function parsePage(input?: string) {
     const value = Number(input);
@@ -51,3 +53,4 @@ export async function categoryStories(id: string, lang: SupportedLanguage, page:
         return null;
     }
 }
+
